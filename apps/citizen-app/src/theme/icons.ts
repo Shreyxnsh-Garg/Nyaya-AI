@@ -1,0 +1,16 @@
+export const nyayaIcons = {
+  back: 'arrow-back',
+  chevronRight: 'chevron-forward',
+  globe: 'language',
+  shield: 'shield-checkmark',
+  home: 'home',
+  microphone: 'mic',
+  document: 'document-text',
+  attachment: 'attach',
+  person: 'person-circle',
+  search: 'search',
+  alert: 'warning',
+  success: 'checkmark-circle',
+  info: 'information-circle',
+  close: 'close',
+} as const;

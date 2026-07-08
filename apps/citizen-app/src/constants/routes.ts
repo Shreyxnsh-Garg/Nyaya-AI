@@ -1,0 +1,15 @@
+export const routes = {
+  splash: 'Splash',
+  languageSelection: 'LanguageSelection',
+  chooseRole: 'ChooseRole',
+  welcome: 'Welcome',
+  mainTabs: 'MainTabs',
+  homeDashboard: 'HomeDashboard',
+  startLegalHelp: 'StartLegalHelp',
+  aiConversation: 'AIConversation',
+  evidenceCollection: 'EvidenceCollection',
+  reviewCase: 'ReviewCase',
+  submittedSuccessfully: 'SubmittedSuccessfully',
+  trackCase: 'TrackCase',
+  profile: 'Profile',
+} as const;
