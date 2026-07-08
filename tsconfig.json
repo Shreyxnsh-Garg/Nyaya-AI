@@ -1,0 +1,17 @@
+{
+  "files": [],
+  "references": [
+    {
+      "path": "./shared"
+    },
+    {
+      "path": "./backend"
+    },
+    {
+      "path": "./apps/citizen-app"
+    },
+    {
+      "path": "./apps/officer-dashboard"
+    }
+  ]
+}

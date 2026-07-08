@@ -1,0 +1,10 @@
+{
+  "expo": {
+    "name": "Nyaya AI Citizen",
+    "slug": "nyaya-ai-citizen",
+    "scheme": "nyayaai",
+    "platforms": ["ios", "android", "web"],
+    "jsEngine": "hermes",
+    "plugins": []
+  }
+}
