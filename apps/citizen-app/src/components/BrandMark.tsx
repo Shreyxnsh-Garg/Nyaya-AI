@@ -1,9 +1,11 @@
-import React from "react";
-import { Image, StyleSheet, Text, View } from "react-native";
+import React from 'react';
+import { Image, StyleSheet, Text, View } from 'react-native';
 
-import { nyayaColors } from "../theme/colors";
-import { nyayaSpacing } from "../theme/spacing";
-import { nyayaTypography } from "../theme/typography";
+import appIcon from '../../assets/images/app-icon.png';
+
+import { nyayaColors } from '../theme/colors';
+import { nyayaSpacing } from '../theme/spacing';
+import { nyayaTypography } from '../theme/typography';
 
 type Props = {
   size?: number;
@@ -17,7 +19,7 @@ export function BrandMark({
   return (
     <View style={styles.container}>
       <Image
-        source={require("../../assets/images/app-icon.png")}
+        source={appIcon}
         style={{
           width: size,
           height: size,

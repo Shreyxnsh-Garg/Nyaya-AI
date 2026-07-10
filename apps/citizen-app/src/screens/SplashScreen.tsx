@@ -2,8 +2,8 @@ import React from 'react';
 import { Animated, StyleSheet, Text, View } from 'react-native';
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
 
-import { appInfo, routes } from '../constants';
-import { BrandMark, Card, PrimaryButton, Screen, StatusBadge } from '../components';
+import { routes } from '../constants';
+import { BrandMark, PrimaryButton, Screen } from '../components';
 import { nyayaColors } from '../theme/colors';
 import { nyayaSpacing } from '../theme/spacing';
 import { nyayaTypography } from '../theme/typography';
