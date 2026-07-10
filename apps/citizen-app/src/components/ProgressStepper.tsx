@@ -61,12 +61,12 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   circle: {
-    width: 28,
-    height: 28,
+    width: 32,
+    height: 32,
     borderRadius: nyayaRadius.pill,
     alignItems: 'center',
     justifyContent: 'center',
-    backgroundColor: nyayaColors.light.surfaceAlt,
+    backgroundColor: nyayaColors.light.surfaceSoft,
     borderWidth: 1,
     borderColor: nyayaColors.light.border,
   },
@@ -78,6 +78,7 @@ const styles = StyleSheet.create({
     color: nyayaColors.light.textSecondary,
     fontSize: nyayaTypography.size.xs,
     fontWeight: nyayaTypography.weight.bold,
+    fontFamily: nyayaTypography.fontFamily.bold,
   },
   circleLabelActive: {
     color: '#FFFFFF',
@@ -90,8 +91,9 @@ const styles = StyleSheet.create({
   },
   label: {
     color: nyayaColors.light.textSecondary,
-    fontSize: nyayaTypography.size.xs,
-    lineHeight: nyayaTypography.lineHeight.xs,
+    fontSize: nyayaTypography.size.sm,
+    lineHeight: nyayaTypography.lineHeight.sm,
+    fontFamily: nyayaTypography.fontFamily.medium,
   },
   labelActive: {
     color: nyayaColors.light.text,

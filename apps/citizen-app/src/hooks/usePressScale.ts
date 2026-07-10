@@ -7,7 +7,7 @@ export function usePressScale() {
   const pressIn = () => {
     Animated.spring(scale, {
       toValue: 0.98,
-      useNativeDriver: true,
+      useNativeDriver: false,
       speed: 25,
       bounciness: 4,
     }).start();
@@ -16,7 +16,7 @@ export function usePressScale() {
   const pressOut = () => {
     Animated.spring(scale, {
       toValue: 1,
-      useNativeDriver: true,
+      useNativeDriver: false,
       speed: 25,
       bounciness: 4,
     }).start();

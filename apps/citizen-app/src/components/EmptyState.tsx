@@ -41,7 +41,7 @@ const styles = StyleSheet.create({
     borderRadius: nyayaRadius.pill,
     alignItems: 'center',
     justifyContent: 'center',
-    backgroundColor: nyayaColors.light.surfaceAlt,
+    backgroundColor: nyayaColors.light.surfaceSoft,
   },
   title: {
     color: nyayaColors.light.text,

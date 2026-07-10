@@ -2,11 +2,11 @@ import { Platform } from 'react-native';
 
 const shadow = (opacity: number, radius: number, y: number) =>
   Platform.select({
+    web: {
+      boxShadow: `0px ${y}px ${radius}px rgba(11, 19, 43, ${opacity})`,
+    },
     ios: {
-      shadowColor: '#0F172A',
-      shadowOpacity: opacity,
-      shadowRadius: radius,
-      shadowOffset: { width: 0, height: y },
+      boxShadow: `0px ${y}px ${radius}px rgba(11, 19, 43, ${opacity})`,
     },
     android: {
       elevation: Math.max(1, Math.round(y + radius / 2)),
@@ -15,7 +15,7 @@ const shadow = (opacity: number, radius: number, y: number) =>
   });
 
 export const nyayaShadows = {
-  card: shadow(0.08, 12, 4),
-  floating: shadow(0.14, 18, 8),
-  modal: shadow(0.18, 24, 12),
+  card: shadow(0.2, 12, 4),
+  floating: shadow(0.25, 20, 8),
+  modal: shadow(0.3, 30, 12),
 } as const;

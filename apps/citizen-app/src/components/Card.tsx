@@ -8,35 +8,52 @@ import { nyayaShadows } from '../theme/shadows';
 
 type CardProps = React.PropsWithChildren<{
   padded?: boolean;
+  variant?: 'surface' | 'tinted' | 'dark';
 }>;
 
-export function Card({ children, padded = true }: CardProps) {
+export function Card({ children, padded = true, variant = 'surface' }: CardProps) {
   const opacity = useRef(new Animated.Value(0)).current;
 
   useEffect(() => {
     Animated.timing(opacity, {
       toValue: 1,
       duration: 220,
-      useNativeDriver: true,
+      useNativeDriver: false,
     }).start();
   }, [opacity]);
 
+  const backgroundColor =
+    variant === 'dark'
+      ? nyayaColors.light.backgroundSoft
+      : variant === 'tinted'
+        ? nyayaColors.light.surfaceSoft
+        : nyayaColors.light.surface;
+
   return (
     <Animated.View style={{ opacity }}>
-      <View style={[styles.card, padded && styles.padded]}>{children}</View>
+      <View
+        style={[
+          styles.card,
+          {
+            backgroundColor,
+            borderColor: variant === 'dark' ? 'rgba(255,255,255,0.08)' : nyayaColors.light.border,
+          },
+          padded && styles.padded,
+        ]}
+      >
+        {children}
+      </View>
     </Animated.View>
   );
 }
 
 const styles = StyleSheet.create({
   card: {
-    backgroundColor: nyayaColors.light.surface,
-    borderRadius: nyayaRadius.xl,
+    borderRadius: nyayaRadius.md, // 16px - premium smooth medium-large radius from design reference
     borderWidth: 1,
-    borderColor: nyayaColors.light.border,
-    ...nyayaShadows.card,
+    ...nyayaShadows.card, // soft, high-blur, low-opacity navy shadow
   },
   padded: {
-    padding: nyayaSpacing.lg,
+    padding: nyayaSpacing.lg, // 20px - standard card inner padding from design reference
   },
 });

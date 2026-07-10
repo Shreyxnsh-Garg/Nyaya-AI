@@ -31,13 +31,14 @@ export function ActionButton({
   const isPrimary = variant === 'primary';
   const isSecondary = variant === 'secondary';
 
+  // Premium interactive states matching the dark navy/gold palette
   const backgroundColor = isPrimary
-    ? nyayaColors.light.primary
-    : isSecondary
-      ? nyayaColors.light.surface
-      : 'transparent';
+    ? nyayaColors.light.primary // Gold (#D4AF37)
+    : 'transparent'; // Secondary buttons are elegant outlines
 
-  const color = isPrimary ? '#FFFFFF' : nyayaColors.light.primary;
+  const color = isPrimary 
+    ? '#0B132B' // Deep Navy text on Gold background for maximum readability & high-end contrast
+    : nyayaColors.light.primary; // Gold text for secondary/outline buttons
 
   return (
     <Animated.View style={{ transform: [{ scale }] }}>
@@ -54,8 +55,12 @@ export function ActionButton({
           styles.base,
           {
             backgroundColor,
-            borderColor: nyayaColors.light.border,
-            opacity: disabled ? 0.5 : pressed ? 0.92 : 1,
+            borderColor: isPrimary 
+              ? nyayaColors.light.primary 
+              : isSecondary 
+                ? nyayaColors.light.primary // Elegant Gold outline
+                : 'transparent',
+            opacity: disabled ? 0.4 : pressed ? 0.85 : 1,
           },
           isPrimary && styles.primary,
           isSecondary && styles.secondary,
@@ -63,7 +68,7 @@ export function ActionButton({
         ]}
       >
         <View style={styles.content}>
-          {icon ? <Ionicons name={icon} size={20} color={color} /> : null}
+          {icon ? <Ionicons name={icon} size={18} color={color} /> : null}
           <Text style={[styles.label, { color }]}>{label}</Text>
         </View>
       </Pressable>
@@ -74,17 +79,19 @@ export function ActionButton({
 const styles = StyleSheet.create({
   base: {
     minHeight: accessibility.minTouchTarget,
-    borderRadius: nyayaRadius.pill,
+    borderRadius: nyayaRadius.pill, // Beautiful modern pill shape
     justifyContent: 'center',
     alignItems: 'center',
-    borderWidth: 1,
-    paddingHorizontal: nyayaSpacing.lg,
+    borderWidth: 1.5,
+    paddingHorizontal: nyayaSpacing.xl,
+    paddingVertical: nyayaSpacing.sm + 2, // 14px padding vertical for premium feel
   },
   primary: {
-    borderColor: nyayaColors.light.primary,
+    boxShadow: '0px 4px 12px rgba(212, 175, 55, 0.2)', // Soft gold glow for primary actions
+    elevation: 4,
   },
   secondary: {
-    borderColor: nyayaColors.light.border,
+    // Beautiful subtle transition
   },
   text: {
     borderColor: 'transparent',
@@ -98,5 +105,7 @@ const styles = StyleSheet.create({
     fontSize: nyayaTypography.size.md,
     lineHeight: nyayaTypography.lineHeight.md,
     fontWeight: nyayaTypography.weight.semibold,
+    fontFamily: nyayaTypography.fontFamily.semibold,
+    letterSpacing: 0.3,
   },
 });

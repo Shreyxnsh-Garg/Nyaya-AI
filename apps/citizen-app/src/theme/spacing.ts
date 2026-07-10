@@ -8,4 +8,5 @@ export const nyayaSpacing = {
   xxl: 32,
   xxxl: 40,
   huge: 48,
+  massive: 64,
 } as const;

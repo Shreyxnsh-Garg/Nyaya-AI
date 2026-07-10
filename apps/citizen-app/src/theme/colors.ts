@@ -1,36 +1,50 @@
 export const nyayaColors = {
   light: {
-    background: '#F7F9FC',
-    surface: '#FFFFFF',
-    surfaceAlt: '#EEF4FB',
-    primary: '#0F4C81',
-    primarySoft: '#DCEAF7',
-    secondary: '#0A7A8C',
-    accent: '#E07A1F',
-    text: '#10233D',
-    textSecondary: '#5B6B82',
-    border: '#D7E0EA',
-    success: '#1B7F5A',
-    warning: '#C77A00',
-    danger: '#B42318',
-    info: '#2563EB',
-    overlay: 'rgba(16, 35, 61, 0.12)',
+    background: '#0B132B',         // Deep Navy background
+    backgroundSoft: '#121E42',     // Slate-Navy variant
+    surface: '#1C2541',            // Slate Blue container
+    surfaceSoft: '#253154',        // Lighter Slate Blue container
+    surfaceTint: '#2E3C66',        // Elevated container
+    primary: '#D4AF37',            // Gold
+    primaryStrong: '#C29E2E',      // Strong Gold (active/pressed)
+    primarySoft: 'rgba(212, 175, 55, 0.15)', // Light Gold translucent
+    secondary: '#1C2541',          // Slate Blue
+    accent: '#D4AF37',             // Gold accent
+    accentSoft: 'rgba(212, 175, 55, 0.1)',
+    text: '#FFFFFF',               // High contrast text (White)
+    textSecondary: '#E5E7EB',      // Muted text (Off-White/Grey)
+    textOnDark: '#FFFFFF',         // White text on dark
+    textOnDarkSecondary: '#E5E7EB',// Off-White text on dark
+    border: '#2E3C66',             // Subtle slate border
+    borderStrong: '#3E4D7A',       // Stronger border
+    success: '#10B981',            // Emerald
+    warning: '#F59E0B',            // Amber
+    danger: '#EF4444',             // Rose
+    info: '#3B82F6',               // Blue
+    overlay: 'rgba(11, 19, 43, 0.6)',
   },
   dark: {
-    background: '#07111F',
-    surface: '#0D1A2B',
-    surfaceAlt: '#122033',
-    primary: '#7AB7F0',
-    primarySoft: '#16314E',
-    secondary: '#5CC1CE',
-    accent: '#F1A24C',
-    text: '#F4F8FC',
-    textSecondary: '#B4C0D1',
-    border: '#203348',
-    success: '#44B57E',
-    warning: '#E8A23C',
-    danger: '#F07167',
-    info: '#7AA7FF',
-    overlay: 'rgba(0, 0, 0, 0.32)',
+    background: '#0B132B',         // Deep Navy background
+    backgroundSoft: '#121E42',     // Slate-Navy variant
+    surface: '#1C2541',            // Slate Blue container
+    surfaceSoft: '#253154',        // Lighter Slate Blue container
+    surfaceTint: '#2E3C66',        // Elevated container
+    primary: '#D4AF37',            // Gold
+    primaryStrong: '#C29E2E',      // Strong Gold (active/pressed)
+    primarySoft: 'rgba(212, 175, 55, 0.15)', // Light Gold translucent
+    secondary: '#1C2541',          // Slate Blue
+    accent: '#D4AF37',             // Gold accent
+    accentSoft: 'rgba(212, 175, 55, 0.1)',
+    text: '#FFFFFF',               // High contrast text (White)
+    textSecondary: '#E5E7EB',      // Muted text (Off-White/Grey)
+    textOnDark: '#FFFFFF',         // White text on dark
+    textOnDarkSecondary: '#E5E7EB',// Off-White text on dark
+    border: '#2E3C66',             // Subtle slate border
+    borderStrong: '#3E4D7A',       // Stronger border
+    success: '#10B981',            // Emerald
+    warning: '#F59E0B',            // Amber
+    danger: '#EF4444',             // Rose
+    info: '#3B82F6',               // Blue
+    overlay: 'rgba(11, 19, 43, 0.6)',
   },
 } as const;

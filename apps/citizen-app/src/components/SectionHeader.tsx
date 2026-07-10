@@ -7,16 +7,18 @@ import { nyayaTypography } from '../theme/typography';
 import { TextButton } from './buttons/TextButton';
 
 type SectionHeaderProps = {
+  eyebrow?: string;
   title: string;
   subtitle?: string;
   actionLabel?: string;
   onActionPress?: () => void;
 };
 
-export function SectionHeader({ title, subtitle, actionLabel, onActionPress }: SectionHeaderProps) {
+export function SectionHeader({ eyebrow, title, subtitle, actionLabel, onActionPress }: SectionHeaderProps) {
   return (
     <View style={styles.row}>
       <View style={styles.textBlock}>
+        {eyebrow ? <Text style={styles.eyebrow}>{eyebrow}</Text> : null}
         <Text style={styles.title}>{title}</Text>
         {subtitle ? <Text style={styles.subtitle}>{subtitle}</Text> : null}
       </View>
@@ -28,21 +30,33 @@ export function SectionHeader({ title, subtitle, actionLabel, onActionPress }: S
 const styles = StyleSheet.create({
   row: {
     flexDirection: 'row',
-    alignItems: 'center',
+    alignItems: 'flex-start',
     justifyContent: 'space-between',
     gap: nyayaSpacing.md,
   },
   textBlock: { flex: 1 },
+  eyebrow: {
+    marginBottom: nyayaSpacing.xs,
+    color: nyayaColors.light.accent,
+    fontSize: nyayaTypography.size.xs,
+    lineHeight: nyayaTypography.lineHeight.xs,
+    letterSpacing: 1.8,
+    textTransform: 'uppercase',
+    fontWeight: nyayaTypography.weight.bold,
+    fontFamily: nyayaTypography.fontFamily.bold,
+  },
   title: {
-    fontSize: nyayaTypography.size.xl,
-    lineHeight: nyayaTypography.lineHeight.xl,
+    fontSize: nyayaTypography.size.xxl,
+    lineHeight: nyayaTypography.lineHeight.xxl,
     fontWeight: nyayaTypography.weight.bold,
     color: nyayaColors.light.text,
+    fontFamily: nyayaTypography.fontFamily.bold,
   },
   subtitle: {
     marginTop: nyayaSpacing.xs,
-    fontSize: nyayaTypography.size.sm,
-    lineHeight: nyayaTypography.lineHeight.sm,
+    fontSize: nyayaTypography.size.md,
+    lineHeight: nyayaTypography.lineHeight.md,
     color: nyayaColors.light.textSecondary,
+    fontFamily: nyayaTypography.fontFamily.regular,
   },
 });

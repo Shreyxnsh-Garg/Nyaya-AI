@@ -16,12 +16,12 @@ export function usePulseAnimation(active: boolean) {
         Animated.timing(pulse, {
           toValue: 1,
           duration: 900,
-          useNativeDriver: true,
+          useNativeDriver: false,
         }),
         Animated.timing(pulse, {
           toValue: 0,
           duration: 900,
-          useNativeDriver: true,
+          useNativeDriver: false,
         }),
       ]),
     );

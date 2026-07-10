@@ -12,11 +12,11 @@ type StatusBadgeProps = {
 };
 
 const palette = {
-  success: { bg: '#E8F7F0', text: nyayaColors.light.success },
-  warning: { bg: '#FFF4D9', text: nyayaColors.light.warning },
-  danger: { bg: '#FDECEC', text: nyayaColors.light.danger },
-  info: { bg: '#EAF2FF', text: nyayaColors.light.info },
-  neutral: { bg: nyayaColors.light.surfaceAlt, text: nyayaColors.light.textSecondary },
+  success: { bg: 'rgba(27, 127, 90, 0.10)', text: nyayaColors.light.success },
+  warning: { bg: 'rgba(212, 175, 55, 0.14)', text: nyayaColors.light.warning },
+  danger: { bg: 'rgba(180, 35, 24, 0.10)', text: nyayaColors.light.danger },
+  info: { bg: 'rgba(29, 78, 216, 0.10)', text: nyayaColors.light.primary },
+  neutral: { bg: nyayaColors.light.surfaceSoft, text: nyayaColors.light.textSecondary },
 } as const;
 
 export function StatusBadge({ label, variant = 'neutral' }: StatusBadgeProps) {
@@ -32,13 +32,14 @@ export function StatusBadge({ label, variant = 'neutral' }: StatusBadgeProps) {
 const styles = StyleSheet.create({
   badge: {
     alignSelf: 'flex-start',
-    paddingHorizontal: nyayaSpacing.sm,
-    paddingVertical: nyayaSpacing.xxs,
+    paddingHorizontal: nyayaSpacing.md,
+    paddingVertical: nyayaSpacing.xs,
     borderRadius: nyayaRadius.pill,
   },
   text: {
     fontSize: nyayaTypography.size.xs,
     lineHeight: nyayaTypography.lineHeight.xs,
     fontWeight: nyayaTypography.weight.semibold,
+    fontFamily: nyayaTypography.fontFamily.semibold,
   },
 });

@@ -2,10 +2,10 @@ import { Platform } from 'react-native';
 
 export const nyayaTypography = {
   fontFamily: {
-    regular: Platform.select({ ios: 'System', android: 'sans-serif', default: 'System' }),
-    medium: Platform.select({ ios: 'System', android: 'sans-serif-medium', default: 'System' }),
-    semibold: Platform.select({ ios: 'System', android: 'sans-serif-medium', default: 'System' }),
-    bold: Platform.select({ ios: 'System', android: 'sans-serif-medium', default: 'System' }),
+    regular: Platform.select({ ios: 'Poppins_400Regular', android: 'Poppins_400Regular', default: 'Poppins_400Regular' }),
+    medium: Platform.select({ ios: 'Poppins_500Medium', android: 'Poppins_500Medium', default: 'Poppins_500Medium' }),
+    semibold: Platform.select({ ios: 'Poppins_600SemiBold', android: 'Poppins_600SemiBold', default: 'Poppins_600SemiBold' }),
+    bold: Platform.select({ ios: 'Poppins_700Bold', android: 'Poppins_700Bold', default: 'Poppins_700Bold' }),
   },
   size: {
     xs: 12,
@@ -15,7 +15,7 @@ export const nyayaTypography = {
     xl: 20,
     xxl: 24,
     xxxl: 28,
-    display: 34,
+    display: 40,
   },
   lineHeight: {
     xs: 16,
@@ -25,7 +25,7 @@ export const nyayaTypography = {
     xl: 30,
     xxl: 34,
     xxxl: 38,
-    display: 42,
+    display: 48,
   },
   weight: {
     regular: '400' as const,
