@@ -1,6 +1,7 @@
-import React from 'react';
-import { StyleSheet, Text, TextInput, View } from 'react-native';
+import React, { useState } from 'react';
+import { StyleSheet, Text, TextInput, View, Platform } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
+import Animated, { useAnimatedStyle, useSharedValue, withTiming, Easing } from 'react-native-reanimated';
 
 import { accessibility } from '../constants';
 import { nyayaColors } from '../theme/colors';
@@ -15,28 +16,68 @@ type InputProps = React.ComponentProps<typeof TextInput> & {
   leftIcon?: keyof typeof Ionicons.glyphMap;
 };
 
-export function Input({ label, helperText, errorText, leftIcon, style, ...props }: InputProps) {
+export function Input({ label, helperText, errorText, leftIcon, style, onFocus, onBlur, ...props }: InputProps) {
   const stateText = errorText ?? helperText;
+  const [isFocused, setIsFocused] = useState(false);
+  
+  const focusAnim = useSharedValue(0);
+
+  const handleFocus = (e: any) => {
+    setIsFocused(true);
+    focusAnim.value = withTiming(1, { duration: 250, easing: Easing.out(Easing.ease) });
+    if (onFocus) onFocus(e);
+  };
+
+  const handleBlur = (e: any) => {
+    setIsFocused(false);
+    focusAnim.value = withTiming(0, { duration: 250, easing: Easing.out(Easing.ease) });
+    if (onBlur) onBlur(e);
+  };
+
+  const animatedBorderStyle = useAnimatedStyle(() => {
+    return {
+      borderColor: errorText 
+        ? nyayaColors.light.danger 
+        : isFocused 
+          ? nyayaColors.light.primary 
+          : nyayaColors.light.border,
+      boxShadow: (isFocused && !errorText) 
+        ? '0px 0px 12px rgba(212, 175, 55, 0.2)' 
+        : 'none',
+      backgroundColor: isFocused 
+        ? nyayaColors.light.surfaceTint 
+        : 'rgba(28, 37, 65, 0.6)', // Glass surface
+    };
+  });
 
   return (
     <View style={styles.container}>
       {label ? <Text style={styles.label}>{label}</Text> : null}
-      <View style={[styles.inputShell, errorText ? styles.inputError : null]}>
+      
+      <Animated.View style={[styles.inputShell, animatedBorderStyle]}>
         {leftIcon ? (
           <Ionicons 
             name={leftIcon} 
-            size={20} // Consistent icon sizing (20px)
-            color={nyayaColors.light.primary} // Gold icon for high-end aesthetic
+            size={20}
+            color={isFocused ? nyayaColors.light.primary : nyayaColors.light.textSecondary}
           />
         ) : null}
+        
         <TextInput
           accessibilityLabel={label}
-          placeholderTextColor="rgba(255,255,255,0.4)" // Soft placeholder text on dark backgrounds
-          style={[styles.input, style]}
+          placeholderTextColor="rgba(255,255,255,0.4)"
+          style={[
+            styles.input, 
+            style, 
+            Platform.OS === 'web' && { outlineStyle: 'none' } as any
+          ]}
           keyboardAppearance="dark"
+          onFocus={handleFocus}
+          onBlur={handleBlur}
           {...props}
         />
-      </View>
+      </Animated.View>
+      
       {stateText ? <Text style={[styles.helper, errorText ? styles.error : null]}>{stateText}</Text> : null}
     </View>
   );
@@ -45,7 +86,7 @@ export function Input({ label, helperText, errorText, leftIcon, style, ...props 
 const styles = StyleSheet.create({
   container: { gap: nyayaSpacing.xs },
   label: {
-    color: nyayaColors.light.textOnDark, // White
+    color: nyayaColors.light.textOnDark,
     fontSize: nyayaTypography.size.sm,
     lineHeight: nyayaTypography.lineHeight.sm,
     fontWeight: nyayaTypography.weight.semibold,
@@ -53,10 +94,8 @@ const styles = StyleSheet.create({
   },
   inputShell: {
     minHeight: accessibility.minTouchTarget,
-    borderRadius: nyayaRadius.md, // 16px - matches the cards and overall geometric system
+    borderRadius: nyayaRadius.md,
     borderWidth: 1.5,
-    borderColor: nyayaColors.light.border, // Subtle slate border (#2E3C66)
-    backgroundColor: nyayaColors.light.surface, // Slate Blue container (#1C2541)
     paddingHorizontal: nyayaSpacing.md,
     flexDirection: 'row',
     alignItems: 'center',
@@ -65,16 +104,13 @@ const styles = StyleSheet.create({
   input: {
     flex: 1,
     minHeight: accessibility.minTouchTarget,
-    color: nyayaColors.light.text, // White text
+    color: nyayaColors.light.text,
     fontSize: nyayaTypography.size.md,
     lineHeight: nyayaTypography.lineHeight.md,
     fontFamily: nyayaTypography.fontFamily.regular,
   },
-  inputError: {
-    borderColor: nyayaColors.light.danger, // Rose red border on error
-  },
   helper: {
-    color: nyayaColors.light.textOnDarkSecondary, // Off-white muted
+    color: nyayaColors.light.textOnDarkSecondary,
     fontSize: nyayaTypography.size.xs,
     lineHeight: nyayaTypography.lineHeight.xs,
   },

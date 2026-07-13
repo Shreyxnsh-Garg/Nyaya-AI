@@ -9,6 +9,7 @@
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
+    "@google/genai": "^2.11.0",
     "@nyaya-ai/shared": "file:../shared",
     "cors": "^2.8.5",
     "dotenv": "^16.4.7",

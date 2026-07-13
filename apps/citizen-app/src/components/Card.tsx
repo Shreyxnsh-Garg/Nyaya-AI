@@ -9,9 +9,10 @@ import { nyayaShadows } from '../theme/shadows';
 type CardProps = React.PropsWithChildren<{
   padded?: boolean;
   variant?: 'surface' | 'tinted' | 'dark';
+  style?: any;
 }>;
 
-export function Card({ children, padded = true, variant = 'surface' }: CardProps) {
+export function Card({ children, padded = true, variant = 'surface', style }: CardProps) {
   const opacity = useRef(new Animated.Value(0)).current;
 
   useEffect(() => {
@@ -30,7 +31,7 @@ export function Card({ children, padded = true, variant = 'surface' }: CardProps
         : nyayaColors.light.surface;
 
   return (
-    <Animated.View style={{ opacity }}>
+    <Animated.View style={[{ opacity }, style]}>
       <View
         style={[
           styles.card,
@@ -39,6 +40,7 @@ export function Card({ children, padded = true, variant = 'surface' }: CardProps
             borderColor: variant === 'dark' ? 'rgba(255,255,255,0.08)' : nyayaColors.light.border,
           },
           padded && styles.padded,
+          { flex: 1 }
         ]}
       >
         {children}

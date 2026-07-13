@@ -1,6 +1,7 @@
 import React from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
+import Animated, { FadeInDown, FadeIn } from 'react-native-reanimated';
 
 import { routes } from '../constants';
 import { BrandMark, Card, PrimaryButton, Screen, SectionHeader, SelectableCard, VoiceOrb } from '../components';
@@ -8,13 +9,16 @@ import { nyayaColors } from '../theme/colors';
 import { nyayaSpacing } from '../theme/spacing';
 import { nyayaTypography } from '../theme/typography';
 import { useResponsiveLayout } from '../hooks';
+import { useLanguage } from '../i18n/LanguageContext';
+import { LanguageCode } from '../i18n/translations';
 import type { RootStackParamList } from '../types';
 
 type Props = NativeStackScreenProps<RootStackParamList, 'LanguageSelection'>;
 
 export function LanguageSelectionScreen({ navigation }: Props) {
   const { isDesktop, isTablet } = useResponsiveLayout();
-  const [selectedLanguage, setSelectedLanguage] = React.useState<string | null>(null);
+  const { setLanguage, t } = useLanguage();
+  const [selectedLanguage, setSelectedLanguage] = React.useState<LanguageCode | null>(null);
 
   const languages = [
     'English',
@@ -30,59 +34,61 @@ export function LanguageSelectionScreen({ navigation }: Props) {
     'অসমীয়া',
     'ଓଡ଼ିଆ',
     'اردو',
-  ];
+  ] as LanguageCode[];
 
   return (
     <Screen variant="immersive">
       <View style={[styles.layout, isDesktop && styles.layoutDesktop]}>
-        <View style={styles.introColumn}>
+        <Animated.View entering={FadeInDown.duration(800).delay(100)} style={styles.introColumn}>
           <BrandMark size={88} />
           <SectionHeader
             eyebrow="Language"
-            title="Choose your language"
-            subtitle="Select the language that feels most natural before continuing."
+            title={t('language.title')}
+            subtitle={t('language.subtitle')}
           />
           <Card variant="dark">
             <View style={styles.voicePanel}>
-              <VoiceOrb label="Speak your preferred language" active />
-              <Text style={styles.voiceTitle}>Speak your preferred language</Text>
+              <VoiceOrb label={t('language.voice.label')} active />
+              <Text style={styles.voiceTitle}>{t('language.voice.label')}</Text>
               <Text style={styles.voiceCopy}>
-                Voice recognition is not active yet. Pick a language below to continue.
+                {t('language.voice.copy')}
               </Text>
             </View>
           </Card>
-        </View>
+        </Animated.View>
 
         <View style={styles.selectionColumn}>
           <View style={[styles.grid, isTablet && styles.gridTablet]}>
-            {languages.map((language) => (
-              <View key={language} style={[styles.cardItem, isTablet && styles.cardItemTablet]}>
+            {languages.map((language, index) => (
+              <Animated.View 
+                key={language} 
+                entering={FadeInDown.duration(600).delay(200 + index * 50)}
+                style={[styles.cardItem, isTablet && styles.cardItemTablet]}
+              >
                 <SelectableCard
                   title={language}
-                  description={language}
+                  description="Language"
                   icon="language-outline"
                   selected={selectedLanguage === language}
-                  onPress={() => setSelectedLanguage(language)}
-                  footer="Tap to select"
+                  onPress={() => {
+                    setSelectedLanguage(language);
+                    setLanguage(language);
+                  }}
                 />
-              </View>
+              </Animated.View>
             ))}
           </View>
 
-          <View style={styles.actions}>
+          <Animated.View entering={FadeIn.duration(800).delay(800)} style={styles.actions}>
             <PrimaryButton
-              label="Continue"
+              label={t('common.continue')}
               disabled={!selectedLanguage}
-              accessibilityLabel="Continue after selecting a language"
+              accessibilityLabel={t('common.continue')}
               onPress={() => {
-                if (!selectedLanguage) {
-                  return;
-                }
-
                 navigation.navigate(routes.chooseRole);
               }}
             />
-          </View>
+          </Animated.View>
         </View>
       </View>
     </Screen>
@@ -126,19 +132,22 @@ const styles = StyleSheet.create({
     fontFamily: nyayaTypography.fontFamily.regular,
   },
   grid: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
     gap: nyayaSpacing.md,
   },
   gridTablet: {
-    flexDirection: 'row',
-    flexWrap: 'wrap',
+    // handled by flex-wrap in base grid
   },
   cardItem: {
-    width: '100%',
+    width: '48%', // two columns on mobile
+    minWidth: 140,
   },
   cardItemTablet: {
-    flexBasis: '48%',
+    width: '31%', // three columns on tablet/desktop
   },
   actions: {
-    marginTop: nyayaSpacing.sm,
+    marginTop: nyayaSpacing.lg,
+    width: '100%',
   },
 });

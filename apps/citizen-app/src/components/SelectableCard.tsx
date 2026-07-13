@@ -1,6 +1,7 @@
 import React from 'react';
-import { Animated, Pressable, StyleSheet, Text, View } from 'react-native';
+import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
+import Animated from 'react-native-reanimated';
 
 import { accessibility } from '../constants';
 import { nyayaColors } from '../theme/colors';
@@ -20,10 +21,10 @@ type SelectableCardProps = {
 };
 
 export function SelectableCard({ title, description, icon, selected = false, onPress, badge, footer }: SelectableCardProps) {
-  const { scale, pressIn, pressOut } = usePressScale();
+  const { animatedStyle, pressIn, pressOut } = usePressScale();
 
   return (
-    <Animated.View style={{ transform: [{ scale }] }}>
+    <Animated.View style={[animatedStyle, { height: '100%' }]}>
       <Pressable
         accessibilityRole="button"
         accessibilityState={{ selected }}
@@ -57,6 +58,7 @@ export function SelectableCard({ title, description, icon, selected = false, onP
 const styles = StyleSheet.create({
   card: {
     minHeight: 180,
+    height: '100%',
     borderRadius: nyayaRadius.md, // 16px - premium rounded corners
     borderWidth: 1.5,
     borderColor: nyayaColors.light.border, // Subtle slate border (#2E3C66)

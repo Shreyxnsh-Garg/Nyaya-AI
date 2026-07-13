@@ -1,68 +1,85 @@
 import React from 'react';
 import { StyleSheet, View } from 'react-native';
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
+import Animated, { FadeInDown, FadeIn } from 'react-native-reanimated';
 
 import { routes } from '../constants';
 import { BrandMark, PrimaryButton, Screen, SectionHeader, SelectableCard } from '../components';
 import { nyayaSpacing } from '../theme/spacing';
 import { useResponsiveLayout } from '../hooks';
+import { useLanguage } from '../i18n/LanguageContext';
+import { useAppState } from '../state/AppStateContext';
 import type { RootStackParamList } from '../types';
 
 type Props = NativeStackScreenProps<RootStackParamList, 'ChooseRole'>;
 
 export function ChooseRoleScreen({ navigation }: Props) {
   const { isDesktop } = useResponsiveLayout();
-  const [selectedRole, setSelectedRole] = React.useState<'citizen' | 'officer' | null>(null);
+  const { t } = useLanguage();
+  const { state, setProfile } = useAppState();
+  const [selectedRole, setSelectedRole] = React.useState<'citizen' | 'officer' | null>(state.profile?.role || null);
 
   return (
-    <Screen variant="immersive">
+    <Screen variant="immersive" centered>
       <View style={[styles.layout, isDesktop && styles.layoutDesktop]}>
-        <View style={styles.introColumn}>
+        <Animated.View entering={FadeInDown.duration(800).delay(100)} style={styles.introColumn}>
           <BrandMark size={88} />
           <SectionHeader
             eyebrow="Role"
-            title="Who are you?"
-            subtitle="Choose a mode that matches how you plan to use Nyaya AI."
+            title={t('role.title')}
+            subtitle={t('role.subtitle')}
           />
-        </View>
+        </Animated.View>
 
-        <View style={[styles.grid, isDesktop && styles.gridDesktop]}>
-          <View style={[styles.cardItem, isDesktop && styles.cardItemDesktop]}>
-            <SelectableCard
-              title="Citizen"
-              description="Report an issue, understand your rights, and track the progress of your case."
-              icon="person-outline"
-              badge="Primary"
-              selected={selectedRole === 'citizen'}
-              footer="Ideal for people seeking legal support"
-              onPress={() => setSelectedRole('citizen')}
-            />
+        <View style={styles.contentColumn}>
+          <View style={[styles.grid, isDesktop && styles.gridDesktop]}>
+            <Animated.View entering={FadeInDown.duration(600).delay(300)} style={[styles.cardItem, isDesktop && styles.cardItemDesktop]}>
+              <SelectableCard
+                title={t('role.citizen')}
+                description={t('role.citizen.desc')}
+                icon="person-outline"
+                badge="Primary"
+                selected={selectedRole === 'citizen'}
+                footer={t('role.citizen.footer')}
+                onPress={() => setSelectedRole('citizen')}
+              />
+            </Animated.View>
+            <Animated.View entering={FadeInDown.duration(600).delay(400)} style={[styles.cardItem, isDesktop && styles.cardItemDesktop]}>
+              <SelectableCard
+                title={t('role.officer')}
+                description={t('role.officer.desc')}
+                icon="shield-checkmark-outline"
+                selected={selectedRole === 'officer'}
+                footer={t('role.officer.footer')}
+                onPress={() => setSelectedRole('officer')}
+              />
+            </Animated.View>
           </View>
-          <View style={[styles.cardItem, isDesktop && styles.cardItemDesktop]}>
-            <SelectableCard
-              title="Legal Aid Officer"
-              description="Review incoming matters, guide citizens, and coordinate support workflows."
-              icon="shield-checkmark-outline"
-              selected={selectedRole === 'officer'}
-              footer="For officers and support centers"
-              onPress={() => setSelectedRole('officer')}
+
+          <Animated.View entering={FadeIn.duration(800).delay(600)} style={styles.actions}>
+            <PrimaryButton
+              label={t('common.continue')}
+              disabled={!selectedRole}
+              accessibilityLabel={t('common.continue')}
+              onPress={() => {
+                if (!selectedRole) return;
+                setProfile({
+                  id: state.profile?.id || Date.now().toString(),
+                  name: state.profile?.name || 'Citizen',
+                  language: state.profile?.language || 'English',
+                  phone: state.profile?.phone || '',
+                  role: selectedRole,
+                  accessibilitySettings: state.profile?.accessibilitySettings || {
+                    largeText: false,
+                    highContrast: false,
+                    voiceOutput: true,
+                  },
+                  emergencyContacts: state.profile?.emergencyContacts || [],
+                });
+                navigation.navigate(routes.welcome);
+              }}
             />
-          </View>
-        </View>
-
-        <View style={styles.actions}>
-          <PrimaryButton
-            label="Continue"
-            disabled={!selectedRole}
-            accessibilityLabel="Continue after selecting a role"
-            onPress={() => {
-              if (!selectedRole) {
-                return;
-              }
-
-              navigation.navigate(routes.welcome);
-            }}
-          />
+          </Animated.View>
         </View>
       </View>
     </Screen>
@@ -72,30 +89,43 @@ export function ChooseRoleScreen({ navigation }: Props) {
 const styles = StyleSheet.create({
   layout: {
     gap: nyayaSpacing.xl,
+    width: '100%',
+    maxWidth: 900,
+    alignSelf: 'center',
   },
   layoutDesktop: {
-    flexDirection: 'row',
-    alignItems: 'flex-start',
+    flexDirection: 'column',
+    alignItems: 'center',
+    gap: nyayaSpacing.xxl,
   },
   introColumn: {
-    flex: 0.82,
     gap: nyayaSpacing.lg,
+    alignItems: 'center',
+  },
+  contentColumn: {
+    width: '100%',
+    alignItems: 'center',
+    gap: nyayaSpacing.xl,
   },
   grid: {
-    flex: 1.18,
+    width: '100%',
     gap: nyayaSpacing.lg,
   },
   gridDesktop: {
     flexDirection: 'row',
-    flexWrap: 'wrap',
+    justifyContent: 'center',
+    gap: nyayaSpacing.xl,
   },
   cardItem: {
     width: '100%',
+    height: 220,
   },
   cardItemDesktop: {
-    flexBasis: '48%',
+    flex: 1,
+    maxWidth: 400,
   },
   actions: {
-    marginTop: nyayaSpacing.xs,
+    width: '100%',
+    maxWidth: 400,
   },
 });

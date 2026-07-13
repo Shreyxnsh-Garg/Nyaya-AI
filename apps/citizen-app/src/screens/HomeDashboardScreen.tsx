@@ -1,6 +1,9 @@
 import React from 'react';
-import { StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, Text, View, Pressable } from 'react-native';
 import type { BottomTabScreenProps } from '@react-navigation/bottom-tabs';
+import Animated, { FadeInDown, FadeIn } from 'react-native-reanimated';
+import { Ionicons } from '@expo/vector-icons';
+import { LinearGradient } from 'expo-linear-gradient';
 
 import { routes } from '../constants';
 import { ActionTile, BrandMark, Card, PrimaryButton, Screen, SectionHeader, StatusBadge } from '../components';
@@ -9,82 +12,128 @@ import { nyayaSpacing } from '../theme/spacing';
 import { nyayaTypography } from '../theme/typography';
 import type { MainTabParamList } from '../types';
 import { useResponsiveLayout } from '../hooks';
+import { useLanguage } from '../i18n/LanguageContext';
+import { useAppState } from '../state/AppStateContext';
 
 type Props = BottomTabScreenProps<MainTabParamList, 'HomeDashboard'>;
 
 export function HomeDashboardScreen({ navigation }: Props) {
   const { isDesktop } = useResponsiveLayout();
+  const { t } = useLanguage();
+  const { state, setActiveComplaint } = useAppState();
+
+  const activeCases = state.cases.filter(c => c.status !== 'Closed');
+  const recentCases = [...activeCases].sort((a, b) => b.updatedAt - a.updatedAt).slice(0, 3);
+
+  const startNewComplaint = () => {
+    setActiveComplaint({
+      id: Date.now().toString(),
+      title: 'New Legal Query',
+      description: '',
+      status: 'Draft',
+      evidence: [],
+      messages: [],
+      createdAt: Date.now(),
+      updatedAt: Date.now()
+    });
+    navigation.getParent()?.navigate(routes.aiConversation as never);
+  };
 
   return (
-    <Screen variant="dashboard">
+    <Screen variant="dashboard" hideBackButton>
       <View style={styles.layout}>
-        <View style={styles.heroPanel}>
-          <View style={styles.heroTopRow}>
-            <View style={styles.brandRow}>
-              <BrandMark size={72} showWordmark={false} />
+        {/* Top App Bar */}
+        <Animated.View entering={FadeInDown.duration(600)} style={styles.appBar}>
+          <View style={styles.appBarLeft}>
+            <BrandMark size={40} showWordmark={true} />
+          </View>
+          <View style={styles.appBarRight}>
+            <Pressable style={styles.iconButton} onPress={() => navigation.navigate(routes.profile)}>
+              <Ionicons name="person-circle-outline" size={28} color={nyayaColors.light.text} />
+            </Pressable>
+          </View>
+        </Animated.View>
+
+        {/* Hero Section */}
+        <Animated.View entering={FadeInDown.duration(800).delay(100)}>
+          <View style={styles.heroPanel}>
+            <LinearGradient
+              colors={['rgba(212, 175, 55, 0.15)', 'transparent']}
+              start={{ x: 0, y: 0 }}
+              end={{ x: 1, y: 1 }}
+              style={StyleSheet.absoluteFill}
+            />
+            <View style={styles.heroTopRow}>
               <View>
                 <Text style={styles.eyebrow}>Nyaya AI</Text>
-                <Text style={styles.heroTitle}>Welcome back.</Text>
+                <Text style={styles.heroTitle}>{t('home.hero.title')}</Text>
               </View>
+              {activeCases.length > 0 && (
+                <StatusBadge 
+                  label={t(activeCases.length > 1 ? 'home.activeCasesCountPlural' : 'home.activeCasesCount', { count: activeCases.length.toString() })} 
+                  variant="warning" 
+                />
+              )}
             </View>
-            <StatusBadge label="Case in progress" variant="warning" />
+
+            <Text style={styles.heroCopy}>
+              {t('home.hero.subtitle')}
+            </Text>
+
+            <View style={styles.heroActions}>
+              <PrimaryButton 
+                label={t('home.startLegalHelp')} 
+                icon="mic-outline"
+                onPress={startNewComplaint} 
+              />
+            </View>
           </View>
+        </Animated.View>
 
-          <Text style={styles.heroCopy}>
-            A guided legal help workspace for citizens, officers, and support centers. Clear next steps, trusted actions,
-            and responsive layouts for every device.
-          </Text>
-
-          <View style={styles.heroActions}>
-            <PrimaryButton label="Start legal help" onPress={() => navigation.getParent()?.navigate(routes.startLegalHelp as never)} />
-          </View>
-        </View>
-
-        <View style={[styles.contentGrid, isDesktop && styles.contentGridDesktop]}>
-          <View style={[styles.cardItem, isDesktop && styles.cardItemDesktop]}>
-            <Card>
-            <SectionHeader eyebrow="Case progress" title="Guided support at every step" subtitle="A clean milestone layout for complaint intake and follow-up." />
-            <View style={styles.timeline}>
-              {['Start', 'Evidence', 'Review', 'Submit'].map((step, index) => (
-                <View key={step} style={styles.timelineItem}>
-                  <View style={[styles.timelineDot, index < 2 && styles.timelineDotActive]}>
-                    <Text style={styles.timelineDotText}>{index + 1}</Text>
-                  </View>
-                  <Text style={styles.timelineLabel}>{step}</Text>
+        {state.profile?.role === 'officer' ? (
+          <Animated.View entering={FadeInDown.duration(600).delay(200)} style={styles.officerDashboard}>
+             <Text style={styles.heroTitle}>Officer Dashboard</Text>
+             <Text style={styles.heroCopy}>Switch back to Citizen in your Profile to resume.</Text>
+          </Animated.View>
+        ) : (
+          <View style={[styles.contentGrid, isDesktop && styles.contentGridDesktop]}>
+            <Animated.View entering={FadeInDown.duration(600).delay(200)} style={[styles.cardItem, isDesktop && styles.cardItemDesktop]}>
+              <Card style={{ flex: 1 }}>
+                <SectionHeader eyebrow={t('home.quickActions')} title={t('home.quickActions')} subtitle={t('home.quickActions.subtitle')} />
+                <View style={[styles.quickGrid, isDesktop && styles.quickGridDesktop]}>
+                  <View style={isDesktop ? styles.tileWrapperDesktop : styles.tileWrapper}><ActionTile title={t('home.fileComplaint')} subtitle={t('home.fileComplaint.subtitle')} icon="document-text-outline" onPress={startNewComplaint} /></View>
+                  <View style={isDesktop ? styles.tileWrapperDesktop : styles.tileWrapper}><ActionTile title={t('home.trackCases')} subtitle={t('home.trackCases.subtitle')} icon="folder-open-outline" onPress={() => navigation.navigate(routes.trackCase)} /></View>
+                  <View style={isDesktop ? styles.tileWrapperDesktop : styles.tileWrapper}><ActionTile title={t('home.knowYourRights')} subtitle={t('home.knowYourRights.subtitle')} icon="book-outline" onPress={() => navigation.navigate(routes.profile)} /></View>
+                  <View style={isDesktop ? styles.tileWrapperDesktop : styles.tileWrapper}><ActionTile title={t('home.emergencyHelp')} subtitle={t('home.emergencyHelp.subtitle')} icon="call-outline" disabled /></View>
                 </View>
-              ))}
-            </View>
-            </Card>
-          </View>
+              </Card>
+            </Animated.View>
 
-          <View style={[styles.cardItem, isDesktop && styles.cardItemDesktop]}>
-            <Card>
-            <SectionHeader eyebrow="Quick actions" title="What do you need today?" subtitle="Direct entry points for common legal tasks." />
-            <View style={[styles.quickGrid, isDesktop && styles.quickGridDesktop]}>
-              <ActionTile title="Start legal help" subtitle="Begin a guided intake flow" icon="mic-outline" onPress={() => navigation.getParent()?.navigate(routes.startLegalHelp as never)} />
-              <ActionTile title="My cases" subtitle="Review active matters" icon="folder-open-outline" onPress={() => navigation.navigate(routes.trackCase)} />
-              <ActionTile title="Know your rights" subtitle="Read simple guidance" icon="book-outline" onPress={() => navigation.navigate(routes.profile)} />
-              <ActionTile title="Emergency help" subtitle="Access urgent support" icon="call-outline" />
-            </View>
-            </Card>
+            <Animated.View entering={FadeInDown.duration(600).delay(300)} style={[styles.cardItem, isDesktop && styles.cardItemDesktop]}>
+              <Card style={{ flex: 1 }}>
+                <SectionHeader eyebrow={t('home.recentCases')} title={t('home.latestUpdates')} subtitle={t('home.latestUpdates.subtitle')} />
+                <View style={styles.activityList}>
+                  {recentCases.length === 0 ? (
+                    <View style={styles.activityItem}>
+                      <Text style={styles.activityTitle}>{t('home.noActiveCases')}</Text>
+                      <Text style={styles.activityCopy}>{t('home.noActiveCases.subtitle')}</Text>
+                    </View>
+                  ) : (
+                    recentCases.map(caseItem => (
+                      <View key={caseItem.id} style={styles.activityItem}>
+                        <View style={styles.activityHeader}>
+                          <Text style={styles.activityTitle}>{caseItem.title}</Text>
+                          <StatusBadge label={caseItem.status} variant={caseItem.status === 'Closed' || caseItem.status === 'Resolved' ? 'success' : 'info'} />
+                        </View>
+                        <Text style={styles.activityCopy}>{t('home.category', { category: caseItem.category || t('home.notAvailable') })}</Text>
+                      </View>
+                    ))
+                  )}
+                </View>
+              </Card>
+            </Animated.View>
           </View>
-
-          <View style={styles.cardItemFullWidth}>
-            <Card>
-            <SectionHeader eyebrow="Recent activity" title="Latest updates" subtitle="A future data feed can slot in here without changing layout." />
-            <View style={styles.activityList}>
-              <View style={styles.activityItem}>
-                <Text style={styles.activityTitle}>Case #NY1234</Text>
-                <Text style={styles.activityCopy}>Status: In progress • Updated 2 hours ago</Text>
-              </View>
-              <View style={styles.activityItem}>
-                <Text style={styles.activityTitle}>Document review ready</Text>
-                <Text style={styles.activityCopy}>Officer review placeholder • Pending action</Text>
-              </View>
-            </View>
-            </Card>
-          </View>
-        </View>
+        )}
       </View>
     </Screen>
   );
@@ -92,25 +141,49 @@ export function HomeDashboardScreen({ navigation }: Props) {
 
 const styles = StyleSheet.create({
   layout: {
-    gap: nyayaSpacing.xl,
+    gap: nyayaSpacing.xxl, // increased spacing between hero card and content
+    paddingBottom: nyayaSpacing.xxl,
+  },
+  appBar: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    paddingVertical: nyayaSpacing.md,
+    paddingHorizontal: nyayaSpacing.sm,
+  },
+  appBarLeft: {
+    flexDirection: 'row',
+    alignItems: 'center',
+  },
+  appBarRight: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: nyayaSpacing.md,
+  },
+  iconButton: {
+    width: 44,
+    height: 44,
+    borderRadius: 22,
+    alignItems: 'center',
+    justifyContent: 'center',
+    backgroundColor: 'rgba(255,255,255,0.05)',
   },
   heroPanel: {
     borderRadius: 28,
     padding: nyayaSpacing.xl,
-    backgroundColor: 'rgba(255,255,255,0.06)',
+    backgroundColor: nyayaColors.light.surface,
     borderWidth: 1,
-    borderColor: 'rgba(255,255,255,0.10)',
+    borderColor: nyayaColors.light.border,
+    overflow: 'hidden',
+    boxShadow: '0px 8px 32px rgba(11, 19, 43, 0.4)',
+    elevation: 8,
   },
   heroTopRow: {
     flexDirection: 'row',
-    alignItems: 'center',
+    alignItems: 'flex-start',
     justifyContent: 'space-between',
     gap: nyayaSpacing.md,
-  },
-  brandRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: nyayaSpacing.md,
+    zIndex: 2,
   },
   eyebrow: {
     color: nyayaColors.light.accent,
@@ -122,10 +195,10 @@ const styles = StyleSheet.create({
     textTransform: 'uppercase',
   },
   heroTitle: {
-    marginTop: 2,
+    marginTop: 6,
     color: nyayaColors.light.textOnDark,
-    fontSize: nyayaTypography.size.display,
-    lineHeight: nyayaTypography.lineHeight.display,
+    fontSize: 32,
+    lineHeight: 40,
     fontFamily: nyayaTypography.fontFamily.bold,
     fontWeight: nyayaTypography.weight.bold,
   },
@@ -134,28 +207,29 @@ const styles = StyleSheet.create({
     color: nyayaColors.light.textOnDarkSecondary,
     fontSize: nyayaTypography.size.lg,
     lineHeight: nyayaTypography.lineHeight.xl,
-    maxWidth: 820,
+    maxWidth: 600,
     fontFamily: nyayaTypography.fontFamily.regular,
+    zIndex: 2,
   },
   heroActions: {
     marginTop: nyayaSpacing.xl,
     alignItems: 'flex-start',
+    zIndex: 2,
   },
   contentGrid: {
-    gap: nyayaSpacing.lg,
+    gap: nyayaSpacing.xl, // increased spacing between Quick Actions and Latest Updates on mobile
   },
   contentGridDesktop: {
     flexDirection: 'row',
     flexWrap: 'wrap',
+    gap: nyayaSpacing.xl, // add gap for desktop
   },
   cardItem: {
     width: '100%',
   },
   cardItemDesktop: {
-    flexBasis: '49%',
-  },
-  cardItemFullWidth: {
-    width: '100%',
+    flex: 1, // Let flex box handle proportion instead of fixed basis
+    minWidth: 320, // ensure they don't get too compressed
   },
   quickGrid: {
     gap: nyayaSpacing.md,
@@ -164,13 +238,30 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     flexWrap: 'wrap',
   },
+  tileWrapper: {
+    width: '100%',
+  },
+  tileWrapperDesktop: {
+    width: '48%', // Ensure they sit side by side
+  },
   activityList: {
     gap: nyayaSpacing.md,
+  },
+  officerDashboard: {
+    padding: nyayaSpacing.xl,
+    alignItems: 'center',
+    justifyContent: 'center',
+    minHeight: 200,
   },
   activityItem: {
     paddingVertical: nyayaSpacing.sm,
     borderTopWidth: StyleSheet.hairlineWidth,
     borderTopColor: nyayaColors.light.border,
+  },
+  activityHeader: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
   },
   activityTitle: {
     color: nyayaColors.light.text,
@@ -180,48 +271,10 @@ const styles = StyleSheet.create({
     fontWeight: nyayaTypography.weight.semibold,
   },
   activityCopy: {
-    marginTop: 4,
+    marginTop: 6,
     color: nyayaColors.light.textSecondary,
     fontSize: nyayaTypography.size.sm,
     lineHeight: nyayaTypography.lineHeight.sm,
     fontFamily: nyayaTypography.fontFamily.regular,
-  },
-  timeline: {
-    flexDirection: 'row',
-    flexWrap: 'wrap',
-    gap: nyayaSpacing.md,
-    marginTop: nyayaSpacing.md,
-  },
-  timelineItem: {
-    minWidth: 112,
-    flexDirection: 'column',
-    alignItems: 'flex-start',
-    gap: nyayaSpacing.xs,
-  },
-  timelineDot: {
-    width: 34,
-    height: 34,
-    borderRadius: 17,
-    alignItems: 'center',
-    justifyContent: 'center',
-    backgroundColor: nyayaColors.light.surfaceSoft,
-    borderWidth: 1,
-    borderColor: nyayaColors.light.border,
-  },
-  timelineDotActive: {
-    backgroundColor: nyayaColors.light.primary,
-    borderColor: nyayaColors.light.primary,
-  },
-  timelineDotText: {
-    color: nyayaColors.light.textSecondary,
-    fontSize: nyayaTypography.size.xs,
-    fontFamily: nyayaTypography.fontFamily.bold,
-    fontWeight: nyayaTypography.weight.bold,
-  },
-  timelineLabel: {
-    color: nyayaColors.light.textSecondary,
-    fontSize: nyayaTypography.size.sm,
-    lineHeight: nyayaTypography.lineHeight.sm,
-    fontFamily: nyayaTypography.fontFamily.medium,
   },
 });

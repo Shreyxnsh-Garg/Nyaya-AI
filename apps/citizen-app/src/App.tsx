@@ -16,6 +16,8 @@ import { nyayaColors } from './theme/colors';
 import { ThemeProvider } from './theme/ThemeProvider';
 import { AppNavigator } from './navigation/AppNavigator';
 import { BrandMark, LoadingSpinner } from './components';
+import { LanguageProvider } from './i18n/LanguageContext';
+import { AppStateProvider } from './state/AppStateContext';
 
 export default function App() {
   const [fontsLoaded] = useFonts({
@@ -39,7 +41,11 @@ export default function App() {
       <SafeAreaProvider>
         <StatusBar style="light" />
         <ThemeProvider>
-          <AppNavigator />
+          <LanguageProvider>
+            <AppStateProvider>
+              <AppNavigator />
+            </AppStateProvider>
+          </LanguageProvider>
         </ThemeProvider>
       </SafeAreaProvider>
     </GestureHandlerRootView>

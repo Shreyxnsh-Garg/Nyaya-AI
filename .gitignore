@@ -8,3 +8,17 @@ coverage
 .env
 .env.*
 *.tsbuildinfo
+# macOS
+.DS_Store
+
+# Expo
+.expo/
+
+# TypeScript
+*.tsbuildinfo
+
+# Build output
+dist/
+
+# Logs
+*.log

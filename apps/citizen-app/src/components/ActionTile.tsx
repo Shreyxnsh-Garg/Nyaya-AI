@@ -1,5 +1,6 @@
 import React from 'react';
-import { Animated, Pressable, StyleSheet, Text, View } from 'react-native';
+import { Pressable, StyleSheet, Text, View } from 'react-native';
+import Animated from 'react-native-reanimated';
 import { Ionicons } from '@expo/vector-icons';
 
 import { accessibility } from '../constants';
@@ -14,9 +15,10 @@ type ActionTileProps = {
   subtitle: string;
   icon: keyof typeof Ionicons.glyphMap;
   onPress?: () => void;
+  disabled?: boolean;
 };
 
-export function ActionTile({ title, subtitle, icon, onPress }: ActionTileProps) {
+export function ActionTile({ title, subtitle, icon, onPress, disabled }: ActionTileProps) {
   const { scale, pressIn, pressOut } = usePressScale();
 
   return (
@@ -24,11 +26,11 @@ export function ActionTile({ title, subtitle, icon, onPress }: ActionTileProps) 
       <Pressable
         accessibilityRole="button"
         accessibilityLabel={title}
-        onPress={onPress}
-        onPressIn={pressIn}
-        onPressOut={pressOut}
+        onPress={disabled ? undefined : onPress}
+        onPressIn={disabled ? undefined : pressIn}
+        onPressOut={disabled ? undefined : pressOut}
         hitSlop={accessibility.defaultHitSlop}
-        style={({ pressed }) => [styles.tile, pressed && styles.pressed]}
+        style={({ pressed }) => [styles.tile, pressed && styles.pressed, disabled && styles.disabledTile]}
       >
         <View style={styles.iconWrap}>
           <Ionicons name={icon} size={22} color={nyayaColors.light.primary} />
@@ -82,4 +84,7 @@ const styles = StyleSheet.create({
     lineHeight: nyayaTypography.lineHeight.sm,
     fontFamily: nyayaTypography.fontFamily.regular,
   },
+  disabledTile: {
+    opacity: 0.5,
+  }
 });

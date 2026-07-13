@@ -1,5 +1,6 @@
 import React from 'react';
-import { Animated, Pressable, StyleSheet, View } from 'react-native';
+import { Pressable, StyleSheet, View } from 'react-native';
+import Animated, { SharedValue } from 'react-native-reanimated';
 import { Ionicons } from '@expo/vector-icons';
 
 import { accessibility } from '../../constants';
@@ -11,9 +12,10 @@ type IconButtonProps = {
   icon: keyof typeof Ionicons.glyphMap;
   accessibilityLabel: string;
   onPress?: () => void;
+  disabled?: boolean;
 };
 
-export function IconButton({ icon, accessibilityLabel, onPress }: IconButtonProps) {
+export function IconButton({ icon, accessibilityLabel, onPress, disabled }: IconButtonProps) {
   const { scale, pressIn, pressOut } = usePressScale();
 
   return (
@@ -22,21 +24,22 @@ export function IconButton({ icon, accessibilityLabel, onPress }: IconButtonProp
         accessibilityRole="button"
         accessibilityLabel={accessibilityLabel}
         hitSlop={accessibility.defaultHitSlop}
-        onPress={onPress}
-        onPressIn={pressIn}
-        onPressOut={pressOut}
-        style={styles.button}
+        onPress={disabled ? undefined : onPress}
+        onPressIn={disabled ? undefined : pressIn}
+        onPressOut={disabled ? undefined : pressOut}
+        style={[styles.button, disabled && styles.disabledButton]}
+        disabled={disabled}
       >
         <View style={styles.iconWrap}>
-          <Ionicons name={icon} size={20} color={nyayaColors.light.text} />
+          <Ionicons name={icon} size={20} color={disabled ? nyayaColors.light.textSecondary : nyayaColors.light.text} />
         </View>
       </Pressable>
     </AnimatedPressable>
   );
 }
 
-function AnimatedPressable({ scale, children }: React.PropsWithChildren<{ scale: Animated.AnimatedInterpolation<number> }>) {
-  return <View style={{ transform: [{ scale }] }}>{children}</View>;
+function AnimatedPressable({ scale, children }: React.PropsWithChildren<{ scale: SharedValue<number> }>) {
+  return <Animated.View style={{ transform: [{ scale }] }}>{children}</Animated.View>;
 }
 
 const styles = StyleSheet.create({
@@ -49,6 +52,11 @@ const styles = StyleSheet.create({
     backgroundColor: nyayaColors.light.surface,
     borderWidth: 1,
     borderColor: nyayaColors.light.border,
+  },
+  disabledButton: {
+    backgroundColor: nyayaColors.light.surfaceSoft,
+    borderColor: nyayaColors.light.border,
+    opacity: 0.6,
   },
   iconWrap: {
     alignItems: 'center',

@@ -17,10 +17,12 @@ export function SubmittedSuccessfullyScreen({ navigation }: Props) {
       <Card>
         <StatusBadge label="Submitted successfully" variant="success" />
         <Text style={styles.title}>Your case is ready for the next step.</Text>
-        <Text style={styles.copy}>This placeholder screen will later summarize confirmation, reference numbers, and next actions.</Text>
+        <Text style={styles.copy}>Your request has been securely submitted to the system. You will receive updates as an officer reviews your case.</Text>
       </Card>
       <View style={styles.actions}>
         <PrimaryButton label="Track case" onPress={() => navigation.navigate(routes.mainTabs, { screen: routes.trackCase })} />
+        <View style={{ height: 16 }} />
+        <PrimaryButton label="Go to Dashboard" onPress={() => navigation.navigate(routes.mainTabs, { screen: routes.homeDashboard })} />
       </View>
     </Screen>
   );

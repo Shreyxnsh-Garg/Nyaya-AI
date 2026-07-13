@@ -1,26 +1,25 @@
-import { useRef } from 'react';
-import { Animated } from 'react-native';
+import { useSharedValue, withSpring, useAnimatedStyle } from 'react-native-reanimated';
 
 export function usePressScale() {
-  const scale = useRef(new Animated.Value(1)).current;
+  const scale = useSharedValue(1);
 
   const pressIn = () => {
-    Animated.spring(scale, {
-      toValue: 0.98,
-      useNativeDriver: false,
-      speed: 25,
-      bounciness: 4,
-    }).start();
+    scale.value = withSpring(0.97, {
+      damping: 20,
+      stiffness: 300,
+    });
   };
 
   const pressOut = () => {
-    Animated.spring(scale, {
-      toValue: 1,
-      useNativeDriver: false,
-      speed: 25,
-      bounciness: 4,
-    }).start();
+    scale.value = withSpring(1, {
+      damping: 20,
+      stiffness: 300,
+    });
   };
 
-  return { scale, pressIn, pressOut };
+  const animatedStyle = useAnimatedStyle(() => ({
+    transform: [{ scale: scale.value }],
+  }));
+
+  return { scale, pressIn, pressOut, animatedStyle };
 }
