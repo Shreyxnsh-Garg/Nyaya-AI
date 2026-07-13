@@ -90,50 +90,43 @@ export function HomeDashboardScreen({ navigation }: Props) {
           </View>
         </Animated.View>
 
-        {state.profile?.role === 'officer' ? (
-          <Animated.View entering={FadeInDown.duration(600).delay(200)} style={styles.officerDashboard}>
-             <Text style={styles.heroTitle}>Officer Dashboard</Text>
-             <Text style={styles.heroCopy}>Switch back to Citizen in your Profile to resume.</Text>
+        <View style={[styles.contentGrid, isDesktop && styles.contentGridDesktop]}>
+          <Animated.View entering={FadeInDown.duration(600).delay(200)} style={[styles.cardItem, isDesktop && styles.cardItemDesktop]}>
+            <Card style={{ flex: 1 }}>
+              <SectionHeader eyebrow={t('home.quickActions')} title={t('home.quickActions')} subtitle={t('home.quickActions.subtitle')} />
+              <View style={[styles.quickGrid, isDesktop && styles.quickGridDesktop]}>
+                <View style={isDesktop ? styles.tileWrapperDesktop : styles.tileWrapper}><ActionTile title={t('home.fileComplaint')} subtitle={t('home.fileComplaint.subtitle')} icon="document-text-outline" onPress={startNewComplaint} /></View>
+                <View style={isDesktop ? styles.tileWrapperDesktop : styles.tileWrapper}><ActionTile title={t('home.trackCases')} subtitle={t('home.trackCases.subtitle')} icon="folder-open-outline" onPress={() => navigation.navigate(routes.trackCase)} /></View>
+                <View style={isDesktop ? styles.tileWrapperDesktop : styles.tileWrapper}><ActionTile title={t('home.knowYourRights')} subtitle={t('home.knowYourRights.subtitle')} icon="book-outline" onPress={() => navigation.navigate(routes.profile)} /></View>
+                <View style={isDesktop ? styles.tileWrapperDesktop : styles.tileWrapper}><ActionTile title={t('home.emergencyHelp')} subtitle={t('home.emergencyHelp.subtitle')} icon="call-outline" disabled /></View>
+              </View>
+            </Card>
           </Animated.View>
-        ) : (
-          <View style={[styles.contentGrid, isDesktop && styles.contentGridDesktop]}>
-            <Animated.View entering={FadeInDown.duration(600).delay(200)} style={[styles.cardItem, isDesktop && styles.cardItemDesktop]}>
-              <Card style={{ flex: 1 }}>
-                <SectionHeader eyebrow={t('home.quickActions')} title={t('home.quickActions')} subtitle={t('home.quickActions.subtitle')} />
-                <View style={[styles.quickGrid, isDesktop && styles.quickGridDesktop]}>
-                  <View style={isDesktop ? styles.tileWrapperDesktop : styles.tileWrapper}><ActionTile title={t('home.fileComplaint')} subtitle={t('home.fileComplaint.subtitle')} icon="document-text-outline" onPress={startNewComplaint} /></View>
-                  <View style={isDesktop ? styles.tileWrapperDesktop : styles.tileWrapper}><ActionTile title={t('home.trackCases')} subtitle={t('home.trackCases.subtitle')} icon="folder-open-outline" onPress={() => navigation.navigate(routes.trackCase)} /></View>
-                  <View style={isDesktop ? styles.tileWrapperDesktop : styles.tileWrapper}><ActionTile title={t('home.knowYourRights')} subtitle={t('home.knowYourRights.subtitle')} icon="book-outline" onPress={() => navigation.navigate(routes.profile)} /></View>
-                  <View style={isDesktop ? styles.tileWrapperDesktop : styles.tileWrapper}><ActionTile title={t('home.emergencyHelp')} subtitle={t('home.emergencyHelp.subtitle')} icon="call-outline" disabled /></View>
-                </View>
-              </Card>
-            </Animated.View>
 
-            <Animated.View entering={FadeInDown.duration(600).delay(300)} style={[styles.cardItem, isDesktop && styles.cardItemDesktop]}>
-              <Card style={{ flex: 1 }}>
-                <SectionHeader eyebrow={t('home.recentCases')} title={t('home.latestUpdates')} subtitle={t('home.latestUpdates.subtitle')} />
-                <View style={styles.activityList}>
-                  {recentCases.length === 0 ? (
-                    <View style={styles.activityItem}>
-                      <Text style={styles.activityTitle}>{t('home.noActiveCases')}</Text>
-                      <Text style={styles.activityCopy}>{t('home.noActiveCases.subtitle')}</Text>
-                    </View>
-                  ) : (
-                    recentCases.map(caseItem => (
-                      <View key={caseItem.id} style={styles.activityItem}>
-                        <View style={styles.activityHeader}>
-                          <Text style={styles.activityTitle}>{caseItem.title}</Text>
-                          <StatusBadge label={caseItem.status} variant={caseItem.status === 'Closed' || caseItem.status === 'Resolved' ? 'success' : 'info'} />
-                        </View>
-                        <Text style={styles.activityCopy}>{t('home.category', { category: caseItem.category || t('home.notAvailable') })}</Text>
+          <Animated.View entering={FadeInDown.duration(600).delay(300)} style={[styles.cardItem, isDesktop && styles.cardItemDesktop]}>
+            <Card style={{ flex: 1 }}>
+              <SectionHeader eyebrow={t('home.recentCases')} title={t('home.latestUpdates')} subtitle={t('home.latestUpdates.subtitle')} />
+              <View style={styles.activityList}>
+                {recentCases.length === 0 ? (
+                  <View style={styles.activityItem}>
+                    <Text style={styles.activityTitle}>{t('home.noActiveCases')}</Text>
+                    <Text style={styles.activityCopy}>{t('home.noActiveCases.subtitle')}</Text>
+                  </View>
+                ) : (
+                  recentCases.map(caseItem => (
+                    <View key={caseItem.id} style={styles.activityItem}>
+                      <View style={styles.activityHeader}>
+                        <Text style={styles.activityTitle}>{caseItem.title}</Text>
+                        <StatusBadge label={caseItem.status} variant={caseItem.status === 'Closed' || caseItem.status === 'Resolved' ? 'success' : 'info'} />
                       </View>
-                    ))
-                  )}
-                </View>
-              </Card>
-            </Animated.View>
-          </View>
-        )}
+                      <Text style={styles.activityCopy}>{t('home.category', { category: caseItem.category || t('home.notAvailable') })}</Text>
+                    </View>
+                  ))
+                )}
+              </View>
+            </Card>
+          </Animated.View>
+        </View>
       </View>
     </Screen>
   );
@@ -247,12 +240,7 @@ const styles = StyleSheet.create({
   activityList: {
     gap: nyayaSpacing.md,
   },
-  officerDashboard: {
-    padding: nyayaSpacing.xl,
-    alignItems: 'center',
-    justifyContent: 'center',
-    minHeight: 200,
-  },
+
   activityItem: {
     paddingVertical: nyayaSpacing.sm,
     borderTopWidth: StyleSheet.hairlineWidth,

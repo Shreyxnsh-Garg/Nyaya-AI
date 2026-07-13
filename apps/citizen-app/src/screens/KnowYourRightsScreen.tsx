@@ -2,10 +2,11 @@ import React from 'react';
 import { StyleSheet, Text, View, ScrollView } from 'react-native';
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
 import { Ionicons } from '@expo/vector-icons';
-import Animated, { FadeInDown, FadeInUp } from 'react-native-reanimated';
+import Animated, { FadeInDown, FadeInUp, FadeInLeft } from 'react-native-reanimated';
+import { LinearGradient } from 'expo-linear-gradient';
 
 import { routes } from '../constants';
-import { Screen, Card, PrimaryButton, SecondaryButton } from '../components';
+import { Screen, Card, PrimaryButton, SecondaryButton, SectionHeader } from '../components';
 import { nyayaColors } from '../theme/colors';
 import { nyayaSpacing } from '../theme/spacing';
 import { nyayaTypography } from '../theme/typography';
@@ -36,14 +37,6 @@ export function KnowYourRightsScreen({ navigation }: Props) {
     { name: 'Police', number: '112', icon: 'shield-outline' as const },
     { name: 'Women Helpline', number: '181', icon: 'woman-outline' as const },
     { name: 'Cyber Crime', number: '1930', icon: 'laptop-outline' as const },
-    { name: 'Emergency', number: '112', icon: 'alert-circle-outline' as const },
-  ];
-
-  const legalResources = [
-    { title: 'District Legal Services Authority', desc: 'Local legal assistance and mediation.' },
-    { title: 'Legal Aid Clinics', desc: 'Free legal services for eligible citizens.' },
-    { title: 'Common Service Centres', desc: 'Access e-Governance and legal services.' },
-    { title: 'NGOs', desc: 'Organizations dedicated to citizen rights.' },
   ];
 
   return (
@@ -52,72 +45,75 @@ export function KnowYourRightsScreen({ navigation }: Props) {
         
         {/* Header */}
         <Animated.View entering={FadeInDown.duration(600)} style={styles.header}>
-          <Text style={styles.title}>Know Your Rights</Text>
-          <Text style={styles.subtitle}>Understand your legal rights and recommended next steps before submitting your complaint.</Text>
+          <SectionHeader
+            eyebrow="Empowerment"
+            title="Know Your Rights"
+            subtitle="Understand your legal rights and recommended next steps before submitting your complaint."
+          />
         </Animated.View>
 
-        {/* Your Rights Card */}
+        {/* Your Rights Timeline */}
         <Animated.View entering={FadeInUp.duration(600).delay(100)}>
           <Card style={styles.goldBorderCard}>
-            <Text style={styles.sectionTitle}>Your Rights</Text>
-            <View style={styles.rightsList}>
-              {rights.map((right) => (
-                <View key={right.id} style={styles.rightRow}>
-                  <View style={styles.iconBox}>
-                    <Ionicons name={right.icon} size={20} color={nyayaColors.light.accent} />
+            <LinearGradient
+              colors={['rgba(212, 175, 55, 0.05)', 'transparent']}
+              style={StyleSheet.absoluteFill}
+            />
+            <Text style={styles.sectionTitle}>Fundamental Rights</Text>
+            <View style={styles.timelineContainer}>
+              {rights.map((right, index) => (
+                <Animated.View entering={FadeInLeft.duration(500).delay(300 + index * 100)} key={right.id} style={styles.timelineRow}>
+                  <View style={styles.timelineConnector}>
+                    <View style={styles.timelineDot}>
+                      <Ionicons name={right.icon} size={16} color={nyayaColors.light.background} />
+                    </View>
+                    {index !== rights.length - 1 && <View style={styles.timelineLine} />}
                   </View>
-                  <Text style={styles.rightText}>• {right.text}</Text>
-                </View>
+                  <View style={styles.timelineContent}>
+                    <Text style={styles.timelineText}>{right.text}</Text>
+                  </View>
+                </Animated.View>
               ))}
             </View>
           </Card>
+        </Animated.View>
+
+        {/* Emergency Contacts - Deep Red/Gold Gradients */}
+        <Animated.View entering={FadeInUp.duration(600).delay(200)}>
+          <View style={styles.emergencyGrid}>
+            {emergencyContacts.map((contact, index) => (
+              <Animated.View entering={FadeInUp.duration(500).delay(400 + index * 100)} key={index} style={styles.emergencyCardWrap}>
+                <LinearGradient
+                  colors={['rgba(153, 27, 27, 0.9)', 'rgba(28, 37, 65, 0.9)']}
+                  start={{ x: 0, y: 0 }}
+                  end={{ x: 1, y: 1 }}
+                  style={styles.emergencyCard}
+                >
+                  <Ionicons name={contact.icon} size={28} color={nyayaColors.light.accent} />
+                  <View style={styles.emergencyTextWrap}>
+                    <Text style={styles.emergencyName}>{contact.name}</Text>
+                    <Text style={styles.emergencyNumber}>{contact.number}</Text>
+                  </View>
+                  <View style={styles.emergencyCallBtn}>
+                    <Ionicons name="call" size={18} color={nyayaColors.light.background} />
+                  </View>
+                </LinearGradient>
+              </Animated.View>
+            ))}
+          </View>
         </Animated.View>
 
         {/* Recommended Actions */}
-        <Animated.View entering={FadeInUp.duration(600).delay(200)}>
-          <Card>
-            <Text style={styles.sectionTitle}>Recommended Actions</Text>
+        <Animated.View entering={FadeInUp.duration(600).delay(300)}>
+          <Card style={styles.actionCard}>
+            <Text style={styles.sectionTitle}>Immediate Actions</Text>
             <View style={styles.actionsList}>
               {recommendedActions.map((action, index) => (
                 <View key={index} style={styles.actionRow}>
-                  <Ionicons name="checkmark-circle" size={20} color={nyayaColors.light.success} />
+                  <View style={styles.actionCheck}>
+                    <Ionicons name="checkmark" size={16} color={nyayaColors.light.background} />
+                  </View>
                   <Text style={styles.actionText}>{action}</Text>
-                </View>
-              ))}
-            </View>
-          </Card>
-        </Animated.View>
-
-        {/* Emergency Contacts */}
-        <Animated.View entering={FadeInUp.duration(600).delay(300)}>
-          <Card>
-            <Text style={styles.sectionTitle}>Emergency Numbers</Text>
-            <View style={styles.contactsGrid}>
-              {emergencyContacts.map((contact, index) => (
-                <View key={index} style={styles.contactRow}>
-                  <View style={styles.contactLeft}>
-                    <Ionicons name={contact.icon} size={24} color={nyayaColors.light.textSecondary} />
-                    <Text style={styles.contactName}>{contact.name}</Text>
-                  </View>
-                  <View style={styles.contactRight}>
-                    <Text style={styles.contactNumber}>{contact.number}</Text>
-                    <Ionicons name="call" size={20} color={nyayaColors.light.accent} />
-                  </View>
-                </View>
-              ))}
-            </View>
-          </Card>
-        </Animated.View>
-
-        {/* Legal Resources */}
-        <Animated.View entering={FadeInUp.duration(600).delay(400)}>
-          <Card>
-            <Text style={styles.sectionTitle}>Legal Help</Text>
-            <View style={styles.resourcesList}>
-              {legalResources.map((resource, index) => (
-                <View key={index} style={styles.resourceItem}>
-                  <Text style={styles.resourceTitle}>{resource.title}</Text>
-                  <Text style={styles.resourceDesc}>{resource.desc}</Text>
                 </View>
               ))}
             </View>
@@ -143,144 +139,159 @@ export function KnowYourRightsScreen({ navigation }: Props) {
 
 const styles = StyleSheet.create({
   scrollContent: {
-    paddingBottom: 120, // Space for bottom bar
+    paddingBottom: 140, // Space for bottom bar
     gap: nyayaSpacing.xl,
-    paddingTop: nyayaSpacing.xl,
+    paddingTop: nyayaSpacing.lg,
   },
   header: {
     paddingHorizontal: nyayaSpacing.sm,
   },
-  title: {
-    color: nyayaColors.light.textOnDark,
-    fontSize: nyayaTypography.size.xxl,
-    fontFamily: nyayaTypography.fontFamily.bold,
-  },
-  subtitle: {
-    marginTop: nyayaSpacing.sm,
-    color: nyayaColors.light.textOnDarkSecondary,
-    fontSize: nyayaTypography.size.md,
-    fontFamily: nyayaTypography.fontFamily.regular,
-    lineHeight: nyayaTypography.lineHeight.md,
-  },
   goldBorderCard: {
-    borderColor: nyayaColors.light.accent,
+    borderColor: 'rgba(212, 175, 55, 0.4)',
     borderWidth: 1,
-    boxShadow: '0px 8px 32px rgba(212, 175, 55, 0.15)',
+    boxShadow: '0px 12px 32px rgba(212, 175, 55, 0.15)',
     elevation: 8,
+    overflow: 'hidden',
   },
   sectionTitle: {
     color: nyayaColors.light.text,
     fontSize: nyayaTypography.size.lg,
-    fontFamily: nyayaTypography.fontFamily.semibold,
-    marginBottom: nyayaSpacing.lg,
+    fontFamily: nyayaTypography.fontFamily.bold,
+    marginBottom: nyayaSpacing.xl,
   },
-  rightsList: {
+  
+  // Timeline Styles
+  timelineContainer: {
+    paddingLeft: nyayaSpacing.sm,
+  },
+  timelineRow: {
+    flexDirection: 'row',
+  },
+  timelineConnector: {
+    width: 32,
+    alignItems: 'center',
+  },
+  timelineDot: {
+    width: 32,
+    height: 32,
+    borderRadius: 16,
+    backgroundColor: nyayaColors.light.accent,
+    alignItems: 'center',
+    justifyContent: 'center',
+    boxShadow: '0px 0px 12px rgba(212, 175, 55, 0.6)',
+    zIndex: 2,
+  },
+  timelineLine: {
+    width: 2,
+    flex: 1,
+    backgroundColor: 'rgba(212, 175, 55, 0.3)',
+    marginVertical: 4,
+    minHeight: 24,
+  },
+  timelineContent: {
+    flex: 1,
+    paddingLeft: nyayaSpacing.lg,
+    paddingBottom: nyayaSpacing.xl, // creates space between items
+  },
+  timelineText: {
+    color: nyayaColors.light.text,
+    fontSize: nyayaTypography.size.md,
+    fontFamily: nyayaTypography.fontFamily.medium,
+    lineHeight: 24,
+    paddingTop: 4,
+  },
+
+  // Emergency Cards
+  emergencyGrid: {
+    gap: nyayaSpacing.md,
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+  },
+  emergencyCardWrap: {
+    width: '100%',
+  },
+  emergencyCard: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    padding: nyayaSpacing.lg,
+    borderRadius: nyayaRadius.lg,
+    borderWidth: 1,
+    borderColor: 'rgba(212, 175, 55, 0.3)',
+    boxShadow: '0px 8px 24px rgba(153, 27, 27, 0.3)',
     gap: nyayaSpacing.md,
   },
-  rightRow: {
-    flexDirection: 'row',
-    alignItems: 'flex-start',
-    gap: nyayaSpacing.sm,
+  emergencyTextWrap: {
+    flex: 1,
   },
-  iconBox: {
-    width: 36,
-    height: 36,
-    borderRadius: 18,
-    backgroundColor: 'rgba(212, 175, 55, 0.1)',
+  emergencyName: {
+    color: nyayaColors.light.textSecondary,
+    fontSize: nyayaTypography.size.sm,
+    fontFamily: nyayaTypography.fontFamily.medium,
+    textTransform: 'uppercase',
+    letterSpacing: 1,
+  },
+  emergencyNumber: {
+    color: nyayaColors.light.text,
+    fontSize: 24,
+    fontFamily: nyayaTypography.fontFamily.bold,
+  },
+  emergencyCallBtn: {
+    width: 44,
+    height: 44,
+    borderRadius: 22,
+    backgroundColor: nyayaColors.light.accent,
     alignItems: 'center',
     justifyContent: 'center',
   },
-  rightText: {
-    flex: 1,
-    color: nyayaColors.light.text,
-    fontSize: nyayaTypography.size.md,
-    fontFamily: nyayaTypography.fontFamily.regular,
-    lineHeight: nyayaTypography.lineHeight.md,
-    paddingTop: 6, // align with icon
+
+  // Actions
+  actionCard: {
+    borderWidth: 1,
+    borderColor: 'rgba(255,255,255,0.1)',
   },
   actionsList: {
-    gap: nyayaSpacing.sm,
+    gap: nyayaSpacing.md,
   },
   actionRow: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: nyayaSpacing.md,
-    backgroundColor: 'rgba(255,255,255,0.02)',
-    padding: nyayaSpacing.sm,
+    backgroundColor: 'rgba(255,255,255,0.03)',
+    padding: nyayaSpacing.md,
     borderRadius: nyayaRadius.md,
+  },
+  actionCheck: {
+    width: 24,
+    height: 24,
+    borderRadius: 12,
+    backgroundColor: nyayaColors.light.success,
+    alignItems: 'center',
+    justifyContent: 'center',
   },
   actionText: {
     color: nyayaColors.light.text,
     fontSize: nyayaTypography.size.md,
     fontFamily: nyayaTypography.fontFamily.medium,
   },
-  contactsGrid: {
-    gap: nyayaSpacing.md,
-  },
-  contactRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    backgroundColor: nyayaColors.light.background,
-    padding: nyayaSpacing.md,
-    borderRadius: nyayaRadius.md,
-    borderWidth: 1,
-    borderColor: nyayaColors.light.border,
-  },
-  contactLeft: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: nyayaSpacing.md,
-  },
-  contactName: {
-    color: nyayaColors.light.text,
-    fontSize: nyayaTypography.size.md,
-    fontFamily: nyayaTypography.fontFamily.medium,
-  },
-  contactRight: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: nyayaSpacing.sm,
-  },
-  contactNumber: {
-    color: nyayaColors.light.accent,
-    fontSize: nyayaTypography.size.md,
-    fontFamily: nyayaTypography.fontFamily.bold,
-  },
-  resourcesList: {
-    gap: nyayaSpacing.md,
-  },
-  resourceItem: {
-    borderLeftWidth: 3,
-    borderLeftColor: nyayaColors.light.accent,
-    paddingLeft: nyayaSpacing.md,
-    paddingVertical: 4,
-  },
-  resourceTitle: {
-    color: nyayaColors.light.text,
-    fontSize: nyayaTypography.size.md,
-    fontFamily: nyayaTypography.fontFamily.semibold,
-  },
-  resourceDesc: {
-    marginTop: 4,
-    color: nyayaColors.light.textSecondary,
-    fontSize: nyayaTypography.size.sm,
-    fontFamily: nyayaTypography.fontFamily.regular,
-  },
+
+  // Bottom Bar
   bottomBar: {
     position: 'absolute',
     bottom: 0,
     left: 0,
     right: 0,
     padding: nyayaSpacing.lg,
-    paddingBottom: nyayaSpacing.xl,
-    backgroundColor: nyayaColors.light.background,
+    paddingBottom: nyayaSpacing.xxl,
+    backgroundColor: 'rgba(11, 19, 43, 0.9)',
     borderTopWidth: 1,
-    borderTopColor: nyayaColors.light.border,
+    borderTopColor: 'rgba(255,255,255,0.1)',
   },
   buttonRow: {
     flexDirection: 'row',
     gap: nyayaSpacing.md,
+    maxWidth: 600,
+    alignSelf: 'center',
+    width: '100%',
   },
   secondaryBtn: {
     flex: 1,

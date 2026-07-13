@@ -27,7 +27,9 @@ import {
   ContactInformationScreen,
   KnowYourRightsScreen,
   TrackCaseDetailsScreen,
+  OfficerDashboardScreen,
 } from '../screens';
+import { useAppState } from '../state/AppStateContext';
 
 const RootStack = createNativeStackNavigator<RootStackParamList>();
 const Tabs = createBottomTabNavigator<MainTabParamList>();
@@ -36,6 +38,8 @@ function MainTabs() {
   const { width } = useWindowDimensions();
   const isDesktop = width >= 1024;
   const { t } = useLanguage();
+  const { state } = useAppState();
+  const isOfficer = state.profile?.role === 'officer';
 
   return (
     <Tabs.Navigator
@@ -106,7 +110,7 @@ function MainTabs() {
         },
       })}
     >
-      <Tabs.Screen name={routes.homeDashboard} component={HomeDashboardScreen} options={{ title: t('common.home') }} />
+      <Tabs.Screen name={routes.homeDashboard} component={isOfficer ? OfficerDashboardScreen : HomeDashboardScreen} options={{ title: isOfficer ? 'Dashboard' : t('common.home') }} />
       <Tabs.Screen name={routes.trackCase} component={TrackCaseScreen} options={{ title: t('home.trackCases') }} />
       <Tabs.Screen name={routes.profile} component={ProfileScreen} options={{ title: t('common.profile') }} />
     </Tabs.Navigator>

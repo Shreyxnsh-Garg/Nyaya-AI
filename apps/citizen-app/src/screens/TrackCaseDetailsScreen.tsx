@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { StyleSheet, Text, View, ScrollView } from 'react-native';
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
-import Animated, { FadeInDown, FadeInUp, FadeIn } from 'react-native-reanimated';
+import Animated, { FadeInDown, FadeInUp, FadeIn, useSharedValue, useAnimatedStyle, withRepeat, withTiming, Easing } from 'react-native-reanimated';
 import { Ionicons } from '@expo/vector-icons';
 
 import { Card, PrimaryButton, SecondaryButton, Screen, SectionHeader, StatusBadge } from '../components';
@@ -78,6 +78,21 @@ export function TrackCaseDetailsScreen({ route, navigation }: Props) {
   
   const completionPercentage = Math.round((filledFields / totalFields) * 100);
 
+  // Pulse animation for the current timeline dot
+  const pulseValue = useSharedValue(1);
+  React.useEffect(() => {
+    pulseValue.value = withRepeat(
+      withTiming(1.3, { duration: 1000, easing: Easing.inOut(Easing.ease) }),
+      -1,
+      true
+    );
+  }, []);
+
+  const pulseStyle = useAnimatedStyle(() => ({
+    transform: [{ scale: pulseValue.value }],
+    opacity: 1 - (pulseValue.value - 1) * 2, // fades out as it grows
+  }));
+
   return (
     <Screen>
       <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={styles.scrollContent}>
@@ -96,7 +111,7 @@ export function TrackCaseDetailsScreen({ route, navigation }: Props) {
         </Animated.View>
 
         <Animated.View entering={FadeInUp.duration(600).delay(150)}>
-          <Card style={styles.cardSpacing}>
+          <Card style={styles.cardSpacing} variant="glass">
             <View style={styles.headerRow}>
               <View>
                 <Text style={styles.detailLabel}>Case ID</Text>
@@ -185,7 +200,7 @@ export function TrackCaseDetailsScreen({ route, navigation }: Props) {
 
         {/* Complaint Summary & Evidence */}
         <Animated.View entering={FadeInUp.duration(600).delay(250)}>
-          <Card style={styles.cardSpacing}>
+          <Card style={styles.cardSpacing} variant="glass">
              <View style={styles.detailRow}>
               <Text style={styles.detailLabel}>Complaint Summary</Text>
               <Text style={styles.aiSummaryText}>
@@ -212,7 +227,7 @@ export function TrackCaseDetailsScreen({ route, navigation }: Props) {
 
         {/* Timeline */}
         <Animated.View entering={FadeInUp.duration(600).delay(350)}>
-          <Card style={styles.cardSpacing}>
+          <Card style={styles.cardSpacing} variant="glass">
             <Text style={[styles.cardTitle, { marginBottom: nyayaSpacing.md }]}>Progress Timeline</Text>
             <View style={styles.timelineContainer}>
               {timelineStages.map((stage, index) => {
@@ -223,6 +238,9 @@ export function TrackCaseDetailsScreen({ route, navigation }: Props) {
                 return (
                   <View key={index} style={styles.timelineItem}>
                     <View style={styles.timelineIconContainer}>
+                      {isCurrent && !isDraft && (
+                        <Animated.View style={[styles.timelinePulse, pulseStyle]} />
+                      )}
                       <View style={[
                         styles.timelineDot,
                         isCompleted && !isDraft ? styles.timelineDotActive : null,
@@ -398,6 +416,14 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     zIndex: 2,
+  },
+  timelinePulse: {
+    position: 'absolute',
+    width: 20,
+    height: 20,
+    borderRadius: 10,
+    backgroundColor: nyayaColors.light.accent,
+    zIndex: 1,
   },
   timelineDotActive: {
     backgroundColor: nyayaColors.light.primary,

@@ -27,7 +27,14 @@ export function IconButton({ icon, accessibilityLabel, onPress, disabled }: Icon
         onPress={disabled ? undefined : onPress}
         onPressIn={disabled ? undefined : pressIn}
         onPressOut={disabled ? undefined : pressOut}
-        style={[styles.button, disabled && styles.disabledButton]}
+        android_ripple={{ color: nyayaColors.light.border, borderless: true, radius: 24 }}
+        style={({ pressed, hovered }: any) => [
+          styles.button,
+          disabled && styles.disabledButton,
+          pressed && { opacity: 0.8 },
+          // @ts-ignore
+          hovered && !disabled && { borderColor: nyayaColors.light.primary, boxShadow: '0px 4px 12px rgba(212, 175, 55, 0.15)' }
+        ]}
         disabled={disabled}
       >
         <View style={styles.iconWrap}>

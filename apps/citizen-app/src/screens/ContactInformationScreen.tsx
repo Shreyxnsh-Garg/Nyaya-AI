@@ -124,30 +124,32 @@ const styles = StyleSheet.create({
   },
   formContainer: {
     width: '100%',
-    backgroundColor: nyayaColors.light.surface,
-    padding: nyayaSpacing.xl,
+    backgroundColor: 'rgba(28, 37, 65, 0.8)', // Glassmorphism Slate Blue
+    padding: nyayaSpacing.xxl,
     borderRadius: nyayaRadius.lg,
     borderWidth: 1,
-    borderColor: nyayaColors.light.border,
+    borderColor: 'rgba(212, 175, 55, 0.3)', // Subtle gold border
     gap: nyayaSpacing.lg,
+    boxShadow: '0px 12px 32px rgba(11, 19, 43, 0.5)', // Premium deep shadow
+    elevation: 8,
   },
   inputGroup: {
-    gap: nyayaSpacing.xs,
+    gap: nyayaSpacing.sm,
   },
   label: {
     color: nyayaColors.light.text,
-    fontSize: nyayaTypography.size.sm,
-    fontFamily: nyayaTypography.fontFamily.medium,
+    fontSize: nyayaTypography.size.md,
+    fontFamily: nyayaTypography.fontFamily.semibold,
   },
   input: {
-    backgroundColor: nyayaColors.light.background,
+    backgroundColor: 'rgba(11, 19, 43, 0.6)', // Deep navy inset background
     borderWidth: 1,
-    borderColor: nyayaColors.light.border,
+    borderColor: 'rgba(255, 255, 255, 0.1)',
     borderRadius: nyayaRadius.md,
-    paddingHorizontal: nyayaSpacing.md,
+    paddingHorizontal: nyayaSpacing.lg,
     paddingVertical: nyayaSpacing.md,
     color: nyayaColors.light.text,
-    fontSize: nyayaTypography.size.md,
+    fontSize: nyayaTypography.size.lg,
     fontFamily: nyayaTypography.fontFamily.regular,
   },
   actions: {

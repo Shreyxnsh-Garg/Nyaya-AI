@@ -145,16 +145,25 @@ export function EvidenceCollectionScreen({ navigation }: Props) {
         <Animated.View entering={FadeInUp.duration(600).delay(100)} style={styles.uploadSection}>
           <Text style={styles.sectionLabel}>{t('evidence.add')}</Text>
           <View style={styles.uploadArea}>
-            <View style={styles.uploadDashedBorder}>
+            <Animated.View 
+              entering={FadeIn.duration(1000)}
+              style={[styles.uploadDashedBorder]}
+            >
               <View style={styles.uploadIconRow}>
-                <Pressable style={styles.uploadIconButton} onPress={handlePickPhoto}>
+                <Pressable 
+                  style={({ pressed }) => [styles.uploadIconButton, pressed && { opacity: 0.7 }]} 
+                  onPress={handlePickPhoto}
+                >
                   <View style={styles.iconCircle}>
                     <Ionicons name="camera" size={24} color={nyayaColors.light.primary} />
                   </View>
                   <Text style={styles.uploadIconText}>{t('evidence.camera')}</Text>
                 </Pressable>
                 
-                <Pressable style={styles.uploadIconButton} onPress={handlePickDocument}>
+                <Pressable 
+                  style={({ pressed }) => [styles.uploadIconButton, pressed && { opacity: 0.7 }]} 
+                  onPress={handlePickDocument}
+                >
                   <View style={styles.iconCircle}>
                     <Ionicons name="document-attach" size={24} color={nyayaColors.light.primary} />
                   </View>
@@ -166,7 +175,7 @@ export function EvidenceCollectionScreen({ navigation }: Props) {
               ) : (
                 <Text style={styles.dragDropText}>{aiInstructions || 'Loading recommendations...'}</Text>
               )}
-            </View>
+            </Animated.View>
           </View>
           
           <Animated.View entering={FadeIn.duration(400).delay(200)} style={styles.noteInputWrapper}>
@@ -259,12 +268,13 @@ const styles = StyleSheet.create({
   },
   uploadDashedBorder: {
     borderWidth: 2,
-    borderColor: nyayaColors.light.border,
+    borderColor: 'rgba(212, 175, 55, 0.4)',
     borderStyle: 'dashed',
     borderRadius: nyayaRadius.lg,
     padding: nyayaSpacing.xl,
     alignItems: 'center',
     justifyContent: 'center',
+    backgroundColor: 'rgba(212, 175, 55, 0.02)',
   },
   uploadIconRow: {
     flexDirection: 'row',
@@ -279,9 +289,11 @@ const styles = StyleSheet.create({
     width: 56,
     height: 56,
     borderRadius: 28,
-    backgroundColor: 'rgba(212, 175, 55, 0.08)',
+    backgroundColor: 'rgba(212, 175, 55, 0.1)',
     alignItems: 'center',
     justifyContent: 'center',
+    borderWidth: 1,
+    borderColor: 'rgba(212, 175, 55, 0.2)',
   },
   uploadIconText: {
     color: nyayaColors.light.text,

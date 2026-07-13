@@ -1,7 +1,7 @@
 import React from 'react';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { Pressable, StyleSheet, Text, View, StyleProp, ViewStyle } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
-import Animated from 'react-native-reanimated';
+import Animated, { FadeInUp } from 'react-native-reanimated';
 
 import { accessibility } from '../constants';
 import { nyayaColors } from '../theme/colors';
@@ -10,21 +10,24 @@ import { nyayaSpacing } from '../theme/spacing';
 import { nyayaTypography } from '../theme/typography';
 import { usePressScale } from '../hooks';
 
-type SelectableCardProps = {
-  title: string;
-  description: string;
-  icon: keyof typeof Ionicons.glyphMap;
+export type SelectableCardProps = {
+  title?: string;
+  description?: string;
+  icon?: keyof typeof Ionicons.glyphMap;
   selected?: boolean;
   onPress?: () => void;
   badge?: string;
   footer?: string;
+  delay?: number;
+  style?: StyleProp<ViewStyle>;
+  children?: React.ReactNode;
 };
 
-export function SelectableCard({ title, description, icon, selected = false, onPress, badge, footer }: SelectableCardProps) {
+export function SelectableCard({ title, description, icon, selected = false, onPress, badge, footer, delay = 0, style, children }: SelectableCardProps) {
   const { animatedStyle, pressIn, pressOut } = usePressScale();
 
   return (
-    <Animated.View style={[animatedStyle, { height: '100%' }]}>
+    <Animated.View entering={FadeInUp.duration(600).delay(delay)} style={[animatedStyle, { height: '100%' }]}>
       <Pressable
         accessibilityRole="button"
         accessibilityState={{ selected }}
@@ -33,10 +36,12 @@ export function SelectableCard({ title, description, icon, selected = false, onP
         onPressIn={pressIn}
         onPressOut={pressOut}
         hitSlop={accessibility.defaultHitSlop}
-        style={({ pressed }) => [
+        style={({ pressed, hovered }: any) => [
           styles.card,
           selected && styles.selected,
           pressed && styles.pressed,
+          // @ts-ignore - hover is supported in react-native-web
+          hovered && !selected && styles.hovered,
         ]}
       >
         <View style={styles.header}>
@@ -62,7 +67,7 @@ const styles = StyleSheet.create({
     borderRadius: nyayaRadius.md, // 16px - premium rounded corners
     borderWidth: 1.5,
     borderColor: nyayaColors.light.border, // Subtle slate border (#2E3C66)
-    backgroundColor: nyayaColors.light.surface, // Slate Blue container (#1C2541)
+    backgroundColor: 'rgba(28, 37, 65, 0.7)', // Glassmorphism Slate Blue
     padding: nyayaSpacing.lg,
     justifyContent: 'space-between',
     boxShadow: '0px 6px 16px rgba(11, 19, 43, 0.25)', // Soft navy shadow
@@ -71,11 +76,16 @@ const styles = StyleSheet.create({
   selected: {
     borderColor: nyayaColors.light.primary, // Gorgeous Gold border when selected
     backgroundColor: nyayaColors.light.backgroundSoft, // Slightly lighter or highlighted container
-    boxShadow: '0px 8px 24px rgba(212, 175, 55, 0.15)', // Glowing gold subtle shadow
-    elevation: 6,
+    boxShadow: '0px 12px 40px rgba(212, 175, 55, 0.35)', // Glowing gold subtle shadow
+    elevation: 8,
   },
   pressed: {
     opacity: 0.9,
+    backgroundColor: 'rgba(28, 37, 65, 0.9)',
+  },
+  hovered: {
+    borderColor: 'rgba(212, 175, 55, 0.4)',
+    boxShadow: '0px 12px 24px rgba(11, 19, 43, 0.4)',
   },
   header: {
     flexDirection: 'row',

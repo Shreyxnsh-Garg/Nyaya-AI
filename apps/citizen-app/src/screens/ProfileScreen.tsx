@@ -5,7 +5,8 @@ import { Ionicons } from '@expo/vector-icons';
 import Animated, { FadeInUp, FadeInDown, useAnimatedStyle, useSharedValue, withTiming } from 'react-native-reanimated';
 
 import { routes } from '../constants';
-import { Screen, SectionHeader, PrimaryButton } from '../components';
+import { Screen, SectionHeader, PrimaryButton, Card } from '../components';
+import { LinearGradient } from 'expo-linear-gradient';
 import { nyayaColors } from '../theme/colors';
 import { nyayaSpacing } from '../theme/spacing';
 import { nyayaTypography } from '../theme/typography';
@@ -147,27 +148,6 @@ export function ProfileScreen({ navigation }: any) {
   const setVoiceOutput = (val: boolean) => updateProfile({ accessibilitySettings: { ...profile?.accessibilitySettings, voiceOutput: val } as any });
 
   const renderModalContent = () => {
-    if (activeModal === 'role') {
-      return (
-        <View style={styles.modalInner}>
-          <Text style={styles.modalTitle}>Select Role</Text>
-          <AnimatedModalOption 
-            label="Citizen" 
-            isActive={currentRole === 'citizen'} 
-            onPress={() => { updateProfile({ role: 'citizen' }); setActiveModal(null); }} 
-          />
-          <AnimatedModalOption 
-            label="Legal Aid Officer" 
-            isActive={currentRole === 'officer'} 
-            onPress={() => { updateProfile({ role: 'officer' }); setActiveModal(null); }} 
-          />
-          <View style={{ marginTop: 10, width: '100%' }}>
-            <PrimaryButton label="Cancel" onPress={() => setActiveModal(null)} />
-          </View>
-        </View>
-      );
-    }
-    
     if (activeModal === 'language') {
       const languages = ['English', 'हिन्दी', 'मराठी', 'ગુજરાતી', 'বাংলা', 'தமிழ்', 'తెలుగు', 'ಕನ್ನಡ', 'മലയാളം', 'ਪੰਜਾਬੀ', 'অসমীয়া', 'ଓଡ଼ିଆ', 'اردو'];
       return (
@@ -285,7 +265,42 @@ export function ProfileScreen({ navigation }: any) {
       <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={styles.scrollContent}>
         <SectionHeader title={t('profile.title')} subtitle={t('profile.subtitle')} />
         
-        <Animated.View entering={FadeInUp.duration(500).delay(50)} style={styles.group}>
+        {/* Animated Profile Card */}
+        <Animated.View entering={FadeInUp.duration(600).delay(50)}>
+          <Card variant="glass" style={styles.profileHeaderCard}>
+            <View style={styles.profileAvatarContainer}>
+              <LinearGradient
+                colors={['#D4AF37', '#C29E2E']}
+                style={styles.profileAvatarGlow}
+                start={{ x: 0, y: 0 }}
+                end={{ x: 1, y: 1 }}
+              />
+              <View style={styles.profileAvatar}>
+                <Text style={styles.profileInitials}>
+                  {profile?.name ? profile.name.substring(0, 2).toUpperCase() : 'CT'}
+                </Text>
+              </View>
+            </View>
+            <View style={styles.profileInfo}>
+              <Text style={styles.profileName}>{profile?.name || 'Citizen'}</Text>
+              <Text style={styles.profileRole}>{currentRole === 'officer' ? 'Legal Aid Officer' : 'Verified Citizen'}</Text>
+            </View>
+            
+            <View style={styles.profileStatsRow}>
+              <View style={styles.profileStat}>
+                <Text style={styles.statValue}>{state.cases.length}</Text>
+                <Text style={styles.statLabel}>Active Cases</Text>
+              </View>
+              <View style={styles.statDivider} />
+              <View style={styles.profileStat}>
+                <Text style={styles.statValue}>{state.drafts.length}</Text>
+                <Text style={styles.statLabel}>Drafts</Text>
+              </View>
+            </View>
+          </Card>
+        </Animated.View>
+        
+        <Animated.View entering={FadeInUp.duration(500).delay(150)} style={styles.group}>
           <Text style={styles.groupTitle}>Active Role</Text>
           <View style={styles.groupCard}>
             <SettingsItem 
@@ -293,12 +308,12 @@ export function ProfileScreen({ navigation }: any) {
               title={currentRole === 'officer' ? 'Legal Aid Officer' : 'Citizen'} 
               subtitle="Tap to switch roles" 
               isLast 
-              onPress={() => setActiveModal('role')}
+              onPress={() => navigation.navigate(routes.chooseRole)}
             />
           </View>
         </Animated.View>
 
-        <Animated.View entering={FadeInUp.duration(500).delay(100)} style={styles.group}>
+        <Animated.View entering={FadeInUp.duration(500).delay(250)} style={styles.group}>
           <Text style={styles.groupTitle}>{t('profile.preferences')}</Text>
           <View style={styles.groupCard}>
             <SettingsItem 
@@ -323,7 +338,7 @@ export function ProfileScreen({ navigation }: any) {
           </View>
         </Animated.View>
 
-        <Animated.View entering={FadeInUp.duration(500).delay(200)} style={styles.group}>
+        <Animated.View entering={FadeInUp.duration(500).delay(350)} style={styles.group}>
           <Text style={styles.groupTitle}>{t('profile.accessibility')}</Text>
           <View style={styles.groupCard}>
             <SettingsItem 
@@ -354,7 +369,7 @@ export function ProfileScreen({ navigation }: any) {
           </View>
         </Animated.View>
 
-        <Animated.View entering={FadeInUp.duration(500).delay(300)} style={styles.group}>
+        <Animated.View entering={FadeInUp.duration(500).delay(450)} style={styles.group}>
           <Text style={styles.groupTitle}>{t('profile.accountSecurity')}</Text>
           <View style={styles.groupCard}>
             <SettingsItem 
@@ -378,7 +393,7 @@ export function ProfileScreen({ navigation }: any) {
           </View>
         </Animated.View>
         
-        <Animated.View entering={FadeInUp.duration(500).delay(400)} style={styles.logoutGroup}>
+        <Animated.View entering={FadeInUp.duration(500).delay(550)} style={styles.logoutGroup}>
           <Pressable style={styles.logoutButton} onPress={() => navigation.reset({ index: 0, routes: [{ name: routes.splash }] })}>
             <Text style={styles.logoutText}>{t('profile.logout')}</Text>
           </Pressable>
@@ -403,6 +418,81 @@ const styles = StyleSheet.create({
   },
   group: {
     marginTop: nyayaSpacing.xl,
+  },
+  profileHeaderCard: {
+    alignItems: 'center',
+    marginBottom: nyayaSpacing.md,
+  },
+  profileAvatarContainer: {
+    position: 'relative',
+    width: 80,
+    height: 80,
+    marginBottom: nyayaSpacing.md,
+  },
+  profileAvatarGlow: {
+    position: 'absolute',
+    inset: -4,
+    borderRadius: 44,
+    opacity: 0.6,
+  },
+  profileAvatar: {
+    width: 80,
+    height: 80,
+    borderRadius: 40,
+    backgroundColor: nyayaColors.light.surface,
+    alignItems: 'center',
+    justifyContent: 'center',
+    borderWidth: 2,
+    borderColor: nyayaColors.light.accent,
+  },
+  profileInitials: {
+    color: nyayaColors.light.accent,
+    fontSize: nyayaTypography.size.xxl,
+    fontFamily: nyayaTypography.fontFamily.bold,
+  },
+  profileInfo: {
+    alignItems: 'center',
+    marginBottom: nyayaSpacing.lg,
+  },
+  profileName: {
+    color: nyayaColors.light.text,
+    fontSize: nyayaTypography.size.xl,
+    fontFamily: nyayaTypography.fontFamily.bold,
+    marginBottom: 4,
+  },
+  profileRole: {
+    color: nyayaColors.light.accent,
+    fontSize: nyayaTypography.size.sm,
+    fontFamily: nyayaTypography.fontFamily.semibold,
+    textTransform: 'uppercase',
+    letterSpacing: 1,
+  },
+  profileStatsRow: {
+    flexDirection: 'row',
+    width: '100%',
+    paddingTop: nyayaSpacing.md,
+    borderTopWidth: 1,
+    borderTopColor: 'rgba(212, 175, 55, 0.2)',
+  },
+  profileStat: {
+    flex: 1,
+    alignItems: 'center',
+  },
+  statValue: {
+    color: nyayaColors.light.text,
+    fontSize: nyayaTypography.size.xl,
+    fontFamily: nyayaTypography.fontFamily.bold,
+  },
+  statLabel: {
+    color: nyayaColors.light.textSecondary,
+    fontSize: nyayaTypography.size.xs,
+    fontFamily: nyayaTypography.fontFamily.medium,
+    textTransform: 'uppercase',
+    marginTop: 2,
+  },
+  statDivider: {
+    width: 1,
+    backgroundColor: 'rgba(212, 175, 55, 0.2)',
   },
   groupTitle: {
     color: nyayaColors.light.textSecondary,

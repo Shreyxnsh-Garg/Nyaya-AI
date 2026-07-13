@@ -74,6 +74,7 @@ export function ActionButton({
         // @ts-ignore - Web only prop
         onHoverOut={Platform.OS === 'web' ? handleHoverOut : undefined}
         disabled={_disabled}
+        android_ripple={{ color: isPrimary ? 'rgba(255,255,255,0.3)' : nyayaColors.light.primarySoft, borderless: false }}
         style={({ pressed }) => [
           styles.base,
           isPrimary && styles.primary,

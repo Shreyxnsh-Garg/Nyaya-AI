@@ -9,6 +9,7 @@ export * from './SplashScreen';
 export * from './SubmittedSuccessfullyScreen';
 export * from './TrackCaseScreen';
 export * from './TrackCaseDetailsScreen';
+export * from './OfficerDashboardScreen';
 export * from './WelcomeScreen';
 export * from './KnowYourRightsScreen';
 export * from './ContactInformationScreen';

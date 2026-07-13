@@ -76,7 +76,11 @@ export function ChooseRoleScreen({ navigation }: Props) {
                   },
                   emergencyContacts: state.profile?.emergencyContacts || [],
                 });
-                navigation.navigate(routes.welcome);
+                if (selectedRole === 'officer') {
+                  navigation.reset({ index: 0, routes: [{ name: routes.mainTabs }] });
+                } else {
+                  navigation.navigate(routes.welcome);
+                }
               }}
             />
           </Animated.View>

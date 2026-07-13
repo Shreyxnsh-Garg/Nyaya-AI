@@ -3,7 +3,8 @@ import { StyleSheet, Text, View, Pressable } from 'react-native';
 import type { BottomTabScreenProps } from '@react-navigation/bottom-tabs';
 import { useNavigation } from '@react-navigation/native';
 
-import { Card, EmptyState, Screen, SectionHeader, StatusBadge, PrimaryButton } from '../components';
+import { Card, SelectableCard, EmptyState, Screen, SectionHeader, StatusBadge, PrimaryButton } from '../components';
+import Animated, { FadeInUp, Layout } from 'react-native-reanimated';
 import { nyayaColors } from '../theme/colors';
 import { nyayaSpacing } from '../theme/spacing';
 import { nyayaTypography } from '../theme/typography';
@@ -29,9 +30,12 @@ export function TrackCaseScreen(_props: Props) {
           <EmptyState title="No cases found" description="When you submit a complaint or save a draft, it will appear here." />
         </Card>
       ) : (
-        <View style={styles.list}>
-          {allCases.map(caseItem => (
-            <Card key={caseItem.id}>
+          <View style={styles.list}>
+            {allCases.map((caseItem, index) => (
+              <Animated.View key={caseItem.id} entering={FadeInUp.duration(500).delay(index * 100)} layout={Layout.springify()}>
+                <SelectableCard 
+                  onPress={() => (navigation as any).navigate('TrackCaseDetails', { complaintId: caseItem.id })}
+                >
               <View style={styles.cardHeader}>
                 <Text style={styles.caseTitle}>{caseItem.title || caseItem.category || 'Pending Assignment'}</Text>
                 <StatusBadge 
@@ -73,14 +77,15 @@ export function TrackCaseScreen(_props: Props) {
                 <View style={{ width: 140 }}>
                   <PrimaryButton 
                     label="View Details" 
-                    onPress={() => navigation.navigate('TrackCaseDetails' as never, { complaintId: caseItem.id } as never)} 
+                    onPress={() => (navigation as any).navigate('TrackCaseDetails', { complaintId: caseItem.id })} 
                   />
                 </View>
               </View>
               
-            </Card>
-          ))}
-        </View>
+                </SelectableCard>
+              </Animated.View>
+            ))}
+          </View>
       )}
     </Screen>
   );

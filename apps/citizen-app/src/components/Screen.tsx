@@ -48,14 +48,15 @@ export function Screen({ children, centered = false, variant = 'default', hideBa
         ]}
         keyboardShouldPersistTaps="handled"
       >
-        <View
+        <Animated.View
+          entering={FadeIn.duration(400)}
           style={[
             styles.inner,
             !isDashboard && contentMaxWidth ? { width: '100%', maxWidth: contentMaxWidth } : styles.fullWidth,
           ]}
         >
           {children}
-        </View>
+        </Animated.View>
       </ScrollView>
     </SafeAreaView>
   );

@@ -46,8 +46,8 @@ const styles = StyleSheet.create({
     fontFamily: nyayaTypography.fontFamily.bold,
   },
   title: {
-    fontSize: nyayaTypography.size.xxl,
-    lineHeight: nyayaTypography.lineHeight.xxl,
+    fontSize: 32,
+    lineHeight: 40,
     fontWeight: nyayaTypography.weight.bold,
     color: nyayaColors.light.text,
     fontFamily: nyayaTypography.fontFamily.bold,

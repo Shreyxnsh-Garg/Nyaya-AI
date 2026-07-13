@@ -1,8 +1,9 @@
 import React, { useEffect, useState, useRef } from 'react';
 import { StyleSheet, Text, View, KeyboardAvoidingView, Platform, ScrollView, Pressable, TextInput, Alert } from 'react-native';
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
-import Animated, { FadeInDown, FadeIn, FadeInUp, useSharedValue, withRepeat, withTiming, useAnimatedStyle, Easing } from 'react-native-reanimated';
+import Animated, { FadeInDown, FadeIn, FadeInUp, Layout, useSharedValue, withRepeat, withTiming, useAnimatedStyle, Easing } from 'react-native-reanimated';
 import { Ionicons } from '@expo/vector-icons';
+import { LinearGradient } from 'expo-linear-gradient';
 
 
 
@@ -392,6 +393,7 @@ lastSentTimeRef.current = now;
               <Animated.View 
                 key={msg.id} 
                 entering={FadeInUp.duration(400).springify().damping(18)}
+                layout={Layout.springify().damping(18)}
                 style={[
                   styles.messageWrapper, 
                   msg.sender === 'citizen' ? styles.wrapperCitizen : styles.wrapperAI
@@ -402,11 +404,25 @@ lastSentTimeRef.current = now;
                     <Ionicons name="sparkles" size={16} color={nyayaColors.light.accent} />
                   </View>
                 )}
-                <View style={[styles.messageBubble, msg.sender === 'citizen' ? styles.messageCitizen : styles.messageAI]}>
-                  <Text style={msg.sender === 'citizen' ? styles.messageTextCitizen : styles.messageTextAI}>
-                    {msg.text}
-                  </Text>
-                </View>
+                {msg.sender === 'citizen' ? (
+                  <View style={[styles.messageBubble, styles.messageCitizen]}>
+                    <LinearGradient
+                      colors={['#D4AF37', '#C29E2E']}
+                      start={{ x: 0, y: 0 }}
+                      end={{ x: 1, y: 1 }}
+                      style={[StyleSheet.absoluteFill, { borderRadius: nyayaRadius.lg, borderBottomRightRadius: 4 }]}
+                    />
+                    <Text style={styles.messageTextCitizen}>
+                      {msg.text}
+                    </Text>
+                  </View>
+                ) : (
+                  <View style={[styles.messageBubble, styles.messageAI]}>
+                    <Text style={styles.messageTextAI}>
+                      {msg.text}
+                    </Text>
+                  </View>
+                )}
               </Animated.View>
             ))}
             
@@ -456,9 +472,20 @@ lastSentTimeRef.current = now;
               <Animated.View style={[styles.micPulse, pulseAnimatedStyle]} />
               <Pressable 
                 onPress={toggleVoice} 
-                style={[styles.micButton, (isAiProcessing || isSpeaking) && styles.micButtonDisabled]}
+                android_ripple={{ color: 'rgba(255,255,255,0.3)', borderless: true, radius: 50 }}
+                style={({ pressed }) => [
+                  styles.micButton, 
+                  (isAiProcessing || isSpeaking) && styles.micButtonDisabled,
+                  pressed && { transform: [{ scale: 0.95 }] }
+                ]}
                 disabled={isAiProcessing || isSpeaking}
               >
+                <LinearGradient
+                  colors={(isAiProcessing || isSpeaking) ? ['#2E3C66', '#1C2541'] : ['#D4AF37', '#C29E2E']}
+                  start={{ x: 0, y: 0 }}
+                  end={{ x: 1, y: 1 }}
+                  style={[StyleSheet.absoluteFill, { borderRadius: 50 }]}
+                />
                 {isListening ? (
                   <View style={styles.waveformContainer}>
                     {/* Simulated Waveform using styling for a premium feel */}
@@ -471,6 +498,7 @@ lastSentTimeRef.current = now;
                     name={isAiProcessing ? "hourglass-outline" : "mic"} 
                     size={48} 
                     color={nyayaColors.light.background} 
+                    style={{ zIndex: 3 }}
                   />
                 )}
               </Pressable>
@@ -600,7 +628,7 @@ const styles = StyleSheet.create({
     elevation: 2,
   },
   messageCitizen: {
-    backgroundColor: nyayaColors.light.primary,
+    backgroundColor: 'transparent', // Gradient handles color
     borderBottomRightRadius: 4,
   },
   messageAI: {
@@ -610,10 +638,11 @@ const styles = StyleSheet.create({
     borderBottomLeftRadius: 4,
   },
   messageTextCitizen: {
-    color: nyayaColors.light.textOnDark,
-    fontFamily: nyayaTypography.fontFamily.regular,
+    color: '#0B132B',
+    fontFamily: nyayaTypography.fontFamily.semibold,
     fontSize: nyayaTypography.size.md,
     lineHeight: nyayaTypography.lineHeight.md,
+    zIndex: 2,
   },
   messageTextAI: {
     color: nyayaColors.light.text,
@@ -733,15 +762,15 @@ const styles = StyleSheet.create({
     paddingBottom: nyayaSpacing.lg,
   },
   suggestionChip: {
-    backgroundColor: nyayaColors.light.surfaceSoft,
+    backgroundColor: 'rgba(28, 37, 65, 0.7)',
     paddingHorizontal: nyayaSpacing.md,
     paddingVertical: nyayaSpacing.sm,
     borderRadius: nyayaRadius.pill,
     borderWidth: 1,
-    borderColor: nyayaColors.light.border,
+    borderColor: 'rgba(212, 175, 55, 0.3)',
   },
   suggestionText: {
-    color: nyayaColors.light.text,
+    color: nyayaColors.light.primary,
     fontSize: nyayaTypography.size.sm,
     fontFamily: nyayaTypography.fontFamily.medium,
   },

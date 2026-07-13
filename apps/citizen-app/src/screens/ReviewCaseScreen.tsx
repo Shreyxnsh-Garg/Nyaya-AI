@@ -39,18 +39,23 @@ export function ReviewCaseScreen({ navigation }: Props) {
     <Screen>
       <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={styles.scrollContent}>
         <Animated.View entering={FadeInDown.duration(600)}>
-          <SectionHeader 
-            title="Review Complaint" 
-            subtitle="Please verify all details before final submission." 
-          />
+          <View style={styles.officialHeader}>
+            <View style={styles.officialBadge}>
+              <Ionicons name="shield-checkmark" size={24} color={nyayaColors.light.accent} />
+            </View>
+            <View>
+              <Text style={styles.officialTitle}>OFFICIAL COMPLAINT DRAFT</Text>
+              <Text style={styles.officialSubtitle}>Verify all details before final submission.</Text>
+            </View>
+          </View>
         </Animated.View>
         
         {/* Complaint Summary */}
         <Animated.View entering={FadeInUp.duration(600).delay(150)}>
-          <Card style={styles.cardSpacing}>
+          <Card style={styles.cardSpacing} variant="glass">
             <View style={styles.cardHeader}>
               <Text style={styles.cardTitle}>Complaint Summary</Text>
-              <IconButton icon="create-outline" onPress={() => navigation.navigate(routes.aiConversation as never)} />
+              <IconButton accessibilityLabel="Edit Summary" icon="create-outline" onPress={() => navigation.navigate(routes.aiConversation as never)} />
             </View>
             
             <View style={styles.detailRow}>
@@ -97,10 +102,10 @@ export function ReviewCaseScreen({ navigation }: Props) {
 
         {/* Evidence */}
         <Animated.View entering={FadeInUp.duration(600).delay(250)}>
-          <Card style={styles.cardSpacing}>
+          <Card style={styles.cardSpacing} variant="glass">
             <View style={styles.cardHeader}>
               <Text style={styles.cardTitle}>Uploaded Evidence</Text>
-              <IconButton icon="create-outline" onPress={() => navigation.navigate(routes.evidenceCollection as never)} />
+              <IconButton accessibilityLabel="Edit Evidence" icon="create-outline" onPress={() => navigation.navigate(routes.evidenceCollection as never)} />
             </View>
             
             {complaint.evidence.length > 0 ? (
@@ -129,10 +134,10 @@ export function ReviewCaseScreen({ navigation }: Props) {
 
         {/* Contact Information */}
         <Animated.View entering={FadeInUp.duration(600).delay(350)}>
-          <Card style={styles.cardSpacing}>
+          <Card style={styles.cardSpacing} variant="glass">
             <View style={styles.cardHeader}>
               <Text style={styles.cardTitle}>Contact Information</Text>
-              <IconButton icon="create-outline" onPress={() => navigation.navigate(routes.contactInformation as never)} />
+              <IconButton accessibilityLabel="Edit Contact Info" icon="create-outline" onPress={() => navigation.navigate(routes.contactInformation as never)} />
             </View>
             <View style={styles.detailRow}>
               <Text style={styles.detailLabel}>Full Name</Text>
@@ -181,6 +186,40 @@ const styles = StyleSheet.create({
   },
   scrollContent: {
     paddingBottom: 140, // Account for fixed bottom button
+  },
+  officialHeader: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: nyayaSpacing.md,
+    marginBottom: nyayaSpacing.xl,
+    padding: nyayaSpacing.md,
+    backgroundColor: 'rgba(212, 175, 55, 0.05)',
+    borderRadius: nyayaRadius.lg,
+    borderWidth: 1,
+    borderColor: 'rgba(212, 175, 55, 0.2)',
+  },
+  officialBadge: {
+    width: 48,
+    height: 48,
+    borderRadius: 24,
+    backgroundColor: 'rgba(212, 175, 55, 0.15)',
+    alignItems: 'center',
+    justifyContent: 'center',
+    borderWidth: 1,
+    borderColor: 'rgba(212, 175, 55, 0.4)',
+  },
+  officialTitle: {
+    color: nyayaColors.light.accent,
+    fontSize: nyayaTypography.size.md,
+    fontFamily: nyayaTypography.fontFamily.bold,
+    letterSpacing: 1.5,
+    textTransform: 'uppercase',
+  },
+  officialSubtitle: {
+    color: nyayaColors.light.textSecondary,
+    fontSize: nyayaTypography.size.sm,
+    fontFamily: nyayaTypography.fontFamily.regular,
+    marginTop: 2,
   },
   cardSpacing: {
     marginBottom: nyayaSpacing.lg,

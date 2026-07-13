@@ -48,17 +48,19 @@ const styles = StyleSheet.create({
   tile: {
     flex: 1,
     minHeight: 144,
-    borderRadius: nyayaRadius.md, // 16px - premium rounded corners
-    backgroundColor: nyayaColors.light.surface, // Slate Blue container (#1C2541)
-    borderWidth: 1.5,
-    borderColor: nyayaColors.light.border, // Subtle slate border (#2E3C66)
+    borderRadius: nyayaRadius.md,
+    backgroundColor: 'rgba(28, 37, 65, 0.7)', // Glassmorphism Slate Blue
+    borderWidth: 1,
+    borderColor: 'rgba(212, 175, 55, 0.2)', // Subtle gold border
     padding: nyayaSpacing.lg,
     justifyContent: 'space-between',
-    boxShadow: '0px 6px 16px rgba(11, 19, 43, 0.25)', // Soft navy shadow
-    elevation: 4,
+    boxShadow: '0px 12px 32px rgba(11, 19, 43, 0.4)', // Premium deep shadow
+    elevation: 6,
   },
   pressed: {
-    opacity: 0.88,
+    opacity: 0.9,
+    borderColor: 'rgba(212, 175, 55, 0.5)',
+    backgroundColor: 'rgba(28, 37, 65, 0.9)',
   },
   iconWrap: {
     width: 44,
